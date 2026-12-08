@@ -37,7 +37,7 @@
 Python **3.10 이상**과 Git을 사용한다. 프로그램·테스트·증거 도구 모두 **표준 라이브러리만** 사용하므로 pip 설치나 requirements.txt가 필요 없다. GitHub CLI는 업로드용 개발 도구이며 게임 실행에는 필요 없다.
 
 ```bash
-cd /Users/leedongin/Documents/Codyssey/AllInOne/temp/E1-2
+cd pre-course/E1-2   # 저장소 루트에서
 python3 --version
 python3 main.py
 ```
