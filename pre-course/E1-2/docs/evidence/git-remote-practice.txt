@@ -19,8 +19,8 @@ To https://github.com/2dion/E1-2.git
 업로드 후 main 해시 확인
 로컬·원격 일치: e221126d7e475f0efd9d51f25ff5472e1de7bece
 
-$ git clone https://github.com/2dion/E1-2.git /Users/leedongin/.aside/u/0/projects/codyssey-all-in-one/clone-practice/E1-2
-'/Users/leedongin/.aside/u/0/projects/codyssey-all-in-one/clone-practice/E1-2'에 복제합니다...
+$ git clone https://github.com/2dion/E1-2.git ~/.aside/u/0/projects/codyssey-all-in-one/clone-practice/E1-2
+'~/.aside/u/0/projects/codyssey-all-in-one/clone-practice/E1-2'에 복제합니다...
 
 $ git add README.md && git commit (복제본)
 [main 4b00698] Docs: 원격 복제본에서 동기화 실습 안내 추가

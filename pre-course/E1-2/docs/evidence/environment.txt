@@ -14,7 +14,7 @@ $ git config --get user.email
 [개인정보 보호를 위해 이메일 출력 생략]
 
 $ git rev-parse --show-toplevel
-/Users/leedongin/Documents/Codyssey/AllInOne/temp/E1-2
+~/Documents/Codyssey/AllInOne/temp/E1-2
 
 $ git branch --show-current
 main

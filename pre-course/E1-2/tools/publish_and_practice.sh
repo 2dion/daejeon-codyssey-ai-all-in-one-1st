@@ -7,7 +7,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 export GH_CONFIG_DIR="$ROOT/.tools/gh-config"
 GH="$ROOT/.tools/gh"
-CLONE="/Users/leedongin/.aside/u/0/projects/codyssey-all-in-one/clone-practice/E1-2"
+CLONE="$HOME/.aside/u/0/projects/codyssey-all-in-one/clone-practice/E1-2"
 LOG="$ROOT/docs/evidence/git-remote-practice.txt"
 
 # 실제 실행 출력만 기록한다. 토큰을 가져오는 gh auth token 명령은 사용하지 않는다.
