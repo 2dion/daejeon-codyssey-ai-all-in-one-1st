@@ -13,6 +13,7 @@
 | 미션 | 주요 학습 내용 | 결과물 |
 | --- | --- | --- |
 | E1-1 · 내 컴퓨터에 개발자용 작업실 꾸미기 | CLI, 파일 권한, Docker, 포트 매핑, 바인드 마운트, 볼륨, Git/GitHub | [미션 README](pre-course/E1-1/README.md) |
+| E2-1 · 입학 연수 Term Project (7개 도메인 아이디어톤) | AI Mobility 서비스 기획: 공유 킥보드 불법주차·2인 탑승 AI 판별 서비스 킥가드 | [미션 README](pre-course/E2-1/README.md) |
 
 ## 저장소 구조
 
@@ -29,6 +30,9 @@
         ├── practice/
         ├── evidence/
         └── screenshots/
+    └── E2-1/
+        ├── README.md
+        └── *.pdf        # 주제 기획안 · 기획안 · 발표 자료
 ```
 
 ## 확인 방법
