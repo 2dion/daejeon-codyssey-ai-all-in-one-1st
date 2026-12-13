@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <!-- 휴대폰이 화면을 데스크톱 폭으로 축소하지 않게 한다. 반응형의 출발점 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="2dion의 포트폴리오: 소개, 기술 스택, GitHub 프로젝트, 연락처">
+  <title>2dion | Portfolio</title>
+
+  <!-- 외부 스타일시트: 모든 디자인은 css/style.css 한 곳에서 관리한다 -->
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- defer: HTML을 끝까지 읽은 뒤에 스크립트를 실행한다. 그래야 querySelector가 요소를 찾는다 -->
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+
+  <!-- ===== header: 사이트 맨 위 영역. 로고, 메뉴, 버튼을 담는다 ===== -->
+  <header class="site-header">
+    <a href="#hero" class="logo">2dion</a>
+
+    <!-- nav: "여기는 사이트 이동 메뉴"라고 브라우저와 스크린 리더에 알려 준다 -->
+    <nav class="site-nav" aria-label="주요 메뉴">
+      <ul class="nav-menu">
+        <li><a href="#about">About</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+
+    <!-- 버튼 두 개는 지금은 모양만 있다. 동작은 인터랙션 단계에서 JS로 붙인다 -->
+    <button type="button" class="theme-toggle" aria-label="다크 모드 전환">🌙</button>
+    <button type="button" class="hamburger" aria-label="메뉴 열기" aria-expanded="false">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </header>
+
+  <!-- ===== main: 페이지의 핵심 내용. 한 페이지에 하나만 둔다 ===== -->
+  <main>
+
+    <!-- Hero: 첫 화면 인사말과 행동 유도(CTA) 버튼 -->
+    <section id="hero" class="hero">
+      <h1>Hello! I am <span class="hero-name">2dion</span>.</h1>
+      <p class="hero-text">코디세이 AI 올인원 과정에서 웹과 AI를 배우고 있습니다.</p>
+      <div class="hero-actions">
+        <a href="#projects" class="btn btn-primary">View Projects</a>
+        <a href="#contact" class="btn btn-outline">Contact</a>
+      </div>
+    </section>
+
+    <!-- About: 프로필 사진과 소개 -->
+    <section id="about" class="about">
+      <h2>About</h2>
+      <div class="about-content">
+        <!-- alt: 이미지가 안 보일 때, 스크린 리더가 읽을 때 쓰이는 설명 -->
+        <img src="images/profile.svg" alt="2dion 프로필 일러스트" class="about-img" width="200" height="200">
+        <div class="about-text">
+          <p>안녕하세요. 문제를 작게 나누고, 하나씩 확인하며 만드는 것을 좋아합니다.</p>
+          <p>지금은 순수 HTML, CSS, JavaScript로 이 포트폴리오를 처음부터 만들고 있습니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Skills: 기술 스택 목록 -->
+    <section id="skills" class="skills">
+      <h2>Skills</h2>
+      <ul class="skill-list">
+        <li>HTML</li>
+        <li>CSS</li>
+        <li>JavaScript</li>
+        <li>Python</li>
+        <li>Git · GitHub</li>
+        <li>Docker</li>
+      </ul>
+    </section>
+
+    <!-- Projects: GitHub API로 받은 저장소를 카드(article)로 채울 자리 -->
+    <section id="projects" class="projects">
+      <h2>Projects</h2>
+      <!-- 로딩, 에러, 빈 상태 안내 문구가 들어갈 곳 -->
+      <p class="projects-status" aria-live="polite"></p>
+      <div class="project-grid">
+        <!-- article: 따로 떼어 내도 의미가 통하는 독립 콘텐츠. 카드 하나 = 저장소 하나
+             지금은 Grid 모양 확인용 예시 카드 세 개. API 단계에서 JS가 진짜 카드로 바꾼다 -->
+        <article class="project-card">
+          <h3>예시 프로젝트 1</h3>
+          <p>GitHub 저장소 설명이 여기에 들어갑니다.</p>
+          <p class="project-meta">JavaScript · ★ 0</p>
+          <a href="https://github.com/" target="_blank" rel="noopener">저장소 보기</a>
+        </article>
+        <article class="project-card">
+          <h3>예시 프로젝트 2</h3>
+          <p>설명이 더 긴 카드입니다. 설명 길이가 달라도 카드 높이와 아래쪽 정보 위치가 맞춰지는지 확인합니다.</p>
+          <p class="project-meta">Python · ★ 3</p>
+          <a href="https://github.com/" target="_blank" rel="noopener">저장소 보기</a>
+        </article>
+        <article class="project-card">
+          <h3>예시 프로젝트 3</h3>
+          <p>세 번째 예시 카드입니다.</p>
+          <p class="project-meta">HTML · ★ 1</p>
+          <a href="https://github.com/" target="_blank" rel="noopener">저장소 보기</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- Contact: 문의 폼 -->
+    <section id="contact" class="contact">
+      <h2>Contact</h2>
+      <!-- novalidate: 브라우저 기본 검사를 끄고, 우리가 JS로 직접 검사한다 -->
+      <form class="contact-form" novalidate>
+        <div class="form-field">
+          <!-- label의 for와 input의 id가 같아야 둘이 짝이 된다. label을 눌러도 입력칸에 커서가 간다 -->
+          <label for="name">Name</label>
+          <input type="text" id="name" name="name" autocomplete="name">
+          <p class="error-message" id="name-error"></p>
+        </div>
+        <div class="form-field">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" autocomplete="email">
+          <p class="error-message" id="email-error"></p>
+        </div>
+        <div class="form-field">
+          <label for="message">Message</label>
+          <textarea id="message" name="message" rows="5"></textarea>
+          <p class="error-message" id="message-error"></p>
+        </div>
+        <button type="submit" class="btn btn-primary">Send</button>
+        <p class="form-success" aria-live="polite"></p>
+      </form>
+    </section>
+
+  </main>
+
+  <!-- ===== footer: 저작권과 소셜 링크 ===== -->
+  <footer class="site-footer">
+    <p>&copy; 2026 2dion</p>
+    <ul class="social-links">
+      <li><a href="https://github.com/2dion" target="_blank" rel="noopener">GitHub</a></li>
+      <li><a href="https://www.linkedin.com/" target="_blank" rel="noopener">LinkedIn</a></li>
+    </ul>
+  </footer>
+
+  <!-- 맨 위로 버튼: 스크롤 단계에서 300px 이상 내려가면 보이게 만든다 -->
+  <button type="button" class="scroll-top" aria-label="맨 위로 이동">↑</button>
+
+</body>
+</html>
