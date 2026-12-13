@@ -402,6 +402,12 @@ main > .hero {
   border-color: var(--color-primary);
 }
 
+/* JS가 검사에 실패한 칸에 invalid 클래스를 붙이면 테두리가 빨개진다 */
+.form-field input.invalid,
+.form-field textarea.invalid {
+  border-color: var(--color-error);
+}
+
 .error-message {
   min-height: 1.2em;   /* 에러 문구가 생겨도 아래 칸이 덜컥 밀리지 않게 자리를 미리 잡는다 */
   margin: 0;
