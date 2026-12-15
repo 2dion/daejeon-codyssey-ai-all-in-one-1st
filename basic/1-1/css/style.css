@@ -115,10 +115,17 @@ section {
 /* ---------- 3. 공통 부품 ---------- */
 
 /* 각 섹션: 가운데 정렬 + 최대 너비 제한 + 위아래 여백 */
+/* 섹션 하나가 최소 화면 한 장 높이(100vh)를 채우고, 내용은 세로 가운데에 놓는다.
+   고정 헤더 높이만큼은 빼야 섹션이 화면에 딱 맞는다.
+   min-height라서 내용이 한 화면보다 많으면(카드가 많을 때 등) 그만큼 길어진다. */
 main > section {
   max-width: var(--max-width);
+  min-height: calc(100vh - var(--header-height));
   margin: 0 auto;
   padding: var(--space-xl) var(--space-md);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 h2 {
@@ -289,11 +296,7 @@ h2 {
 /* ---------- 4-2. hero ---------- */
 
 main > .hero {
-  min-height: calc(100vh - var(--header-height));   /* 첫 화면을 꽉 채운다 */
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
+  align-items: center;   /* 높이·세로 가운데는 위의 main > section 규칙을 그대로 쓴다 */
   text-align: center;
 }
 
@@ -321,18 +324,11 @@ main > .hero {
 
 /* ---------- 4-3. about ---------- */
 
-/* 모바일: 사진 위, 글 아래로 세로 배치 */
-.about-content {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-lg);
-}
-
-.about-img {
-  width: 180px;
-  height: 180px;
-  border-radius: 50%;
+/* 소개 글: 너무 길게 퍼지지 않도록 폭을 줄이고 가운데 정렬 */
+.about-text {
+  max-width: 640px;
+  margin: 0 auto;
+  text-align: center;
 }
 
 .about-text p {
@@ -623,15 +619,6 @@ main > .hero {
     display: none;
   }
 
-  .about-content {
-    flex-direction: row;
-    align-items: center;
-  }
-
-  .about-img {
-    flex-shrink: 0;   /* 글이 길어도 사진이 찌그러지지 않게 */
-  }
-
   .site-footer {
     flex-direction: row;
     justify-content: space-between;
@@ -644,11 +631,6 @@ main > .hero {
   :root {
     --font-size-h1: 3.2rem;
     --font-size-h2: 2.2rem;
-  }
-
-  .about-img {
-    width: 220px;
-    height: 220px;
   }
 
   .contact-form {

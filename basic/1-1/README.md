@@ -31,7 +31,7 @@ basic/1-1/
 ├── index.html          # 시맨틱 구조. 외부 CSS·JS 연결 (JS는 defer)
 ├── css/style.css       # 변수, 레이아웃, 반응형, 다크 모드, 애니메이션
 ├── js/main.js          # 모든 동작 (머리말에 목차와 상태 표)
-├── images/             # 프로필 일러스트, 파비콘
+├── images/             # 파비콘
 └── screenshots/        # README용 화면 캡처
 ```
 
@@ -40,9 +40,10 @@ basic/1-1/
 | 요구 사항 | 구현 | 위치 |
 | --- | --- | --- |
 | 시맨틱 태그 | header, nav, main, section 5개, article(카드), footer | `index.html` |
-| 앵커 메뉴, alt, label for-id | 메뉴 4개 → 섹션 id, 프로필 alt, 폼 3칸 label-id 짝 | `index.html` |
+| 앵커 메뉴, label for-id | 메뉴 4개 → 섹션 id, 폼 3칸 label-id 짝 | `index.html` |
 | CSS 변수, 다크 모드 변수 | `:root` 색·글꼴·간격, `[data-theme="dark"]` 별도 정의 | `style.css` 1절 |
 | Flexbox / Grid | 헤더 Flexbox(로고 왼쪽, 메뉴 오른쪽), 카드 Grid `repeat(auto-fit, minmax(260px, 1fr))` | `style.css` 4절 |
+| 섹션 높이 | 섹션마다 최소 한 화면 높이 `calc(100vh - 헤더 높이)`, 내용은 세로 가운데 | `style.css` 3절 |
 | 모바일 퍼스트, 768px·1024px | 기본 규칙은 휴대폰, `min-width` 768px·1024px에서 덧씌움. 767px 이하는 햄버거 메뉴 | `style.css` 5절 |
 | hover·transition·box-shadow | 버튼·카드·필터 버튼 hover, 카드 그림자 | `style.css` |
 | defer, const/let, addEventListener | `var`·`onclick`·인라인 style 없음 | 전체 |
@@ -100,3 +101,4 @@ basic/1-1/
 - 코드는 AI 코딩 도구(Claude)가 작성했다. 수행자는 단계마다 변경 이유를 듣고, 개발자 도구로 확인하고, 코드 한 줄을 바꿨을 때의 결과를 예측한 뒤, 과제 목표를 자기 말로 정리했다(5절).
 - GitHub API 실제 응답은 수행자 Mac의 브라우저에서 확인했다. 로딩·에러·빈 상태·403은 응답을 흉내 낸 테스트로도 확인했다.
 - 폼은 실제로 전송하지 않는다(보너스 항목인 Formspree·EmailJS 미적용). 검증을 통과하면 안내 문구만 보여 준다.
+- About에는 프로필 이미지를 넣지 않았다. 수행자의 선택이다.
