@@ -10,7 +10,7 @@
 | 항목 | 내용 |
 | --- | --- |
 | 배포 URL | https://2dion.github.io/daejeon-codyssey-ai-all-in-one-1st/basic/1-1/ |
-| 섹션 | Header(로고·메뉴·다크 모드) · Hero · About · Skills · Projects · Contact · Footer |
+| 섹션 | Header(로고·메뉴·다크 모드) · Hero · About · Skills(누르면 정의) · Projects · Contact · Footer |
 | 사용 기술 | HTML5 시맨틱 태그, CSS(변수·Flexbox·Grid·미디어 쿼리), JavaScript ES6+(fetch·async/await, 배열 메서드) |
 | 외부 라이브러리 | 없음 (React·jQuery·Bootstrap·Tailwind 등 사용하지 않음) |
 | 글꼴 | Google Fonts의 Space Grotesk(제목·버튼), IBM Plex Sans KR(본문). 글꼴 파일만 받고, 못 받으면 시스템 글꼴로 대신한다 |
@@ -73,7 +73,7 @@ API는 **프로그램끼리 쓰는 약속된 창구**다(MDN: 사람이 쓰는 U
 | 부르는 법 | 함수 호출: `document.querySelector()`, `localStorage.setItem()` | HTTP 요청: `GET https://api.github.com/...` |
 | 결과 | 바로 돌아옴 | JSON 등으로 돌아옴 (시간이 걸리고 실패할 수 있음) |
 
-**이 사이트에서는** 두 종류가 한 줄에서 만난다. `fetch`는 브라우저 API이고, 그것으로 GitHub의 서버 API(`/users/2dion/repos`)를 부른다(`main.js` 6절).
+**이 사이트에서는** 두 종류가 한 줄에서 만난다. `fetch`는 브라우저 API이고, 그것으로 GitHub의 서버 API(`/users/2dion/repos`)를 부른다(`main.js` 7절).
 
 출처: [MDN Glossary: API](https://developer.mozilla.org/en-US/docs/Glossary/API)
 </details>
@@ -92,7 +92,7 @@ API는 **프로그램끼리 쓰는 약속된 창구**다(MDN: 사람이 쓰는 U
 | 검색엔진 | 본문과 메뉴를 구분하는 등 구조를 이해하기 쉬워진다. 순위를 직접 올린다는 공식 근거는 없다 |
 | 개발자 | 태그 이름만 봐도 역할을 알 수 있다 |
 
-**이 사이트에서는** 버튼처럼 동작하는 것(🌙, ☰, 필터, 맨 위로)은 모두 `<button>`이고, 프로젝트 카드는 떼어 내도 뜻이 통하므로 `<article>`이다.
+**이 사이트에서는** 버튼처럼 동작하는 것(🌙, ☰, 기술 이름, 맨 위로)은 모두 `<button>`이고, 프로젝트 카드는 떼어 내도 뜻이 통하므로 `<article>`이다.
 
 출처: [MDN Glossary: Semantics](https://developer.mozilla.org/en-US/docs/Glossary/Semantics) · [HTML Standard: Semantics](https://html.spec.whatwg.org/multipage/dom.html#semantics-2) · [W3C ARIA in HTML](https://www.w3.org/TR/html-aria/)
 </details>
@@ -110,7 +110,7 @@ API는 **프로그램끼리 쓰는 약속된 창구**다(MDN: 사람이 쓰는 U
 
 flex가 더 맞는 곳은 길이가 제각각인 것을 한 줄로 늘어놓을 때다: 로고 왼쪽·메뉴 오른쪽(`justify-content: space-between`), 태그·버튼 묶음, 입력창은 `flex: 1`이고 버튼은 고정 폭인 줄.
 
-**이 사이트에서는** 헤더·메뉴·스킬 태그·필터 버튼은 flex, 프로젝트 카드는 grid(`repeat(auto-fit, minmax(260px, 1fr))`)다.
+**이 사이트에서는** 헤더·메뉴·기술 버튼 목록은 flex, 프로젝트 카드는 grid(`repeat(auto-fit, minmax(260px, 1fr))`)다.
 
 출처: [MDN Basic concepts of flexbox](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_flexible_box_layout/Basic_concepts_of_flexbox) · [MDN Relationship of grid layout to other layout methods](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout/Relationship_of_grid_layout_with_other_layout_methods)
 </details>
@@ -227,7 +227,7 @@ button.addEventListener('click', handleClick);
 
 **새로고침되는 이유**: `<form>`의 기본 동작은 입력값을 `action` 주소로 보내고 서버가 돌려준 새 페이지를 여는 것이다. JS가 없던 시절부터 있던, 필요한 동작이다. `action`이 없으면 지금 주소로 다시 보내므로 새로고침처럼 보인다. JS로 직접 처리할 때는 `event.preventDefault()`로 이 기본 동작을 막는다.
 
-**이 사이트에서는** 백엔드가 없어 프론트 검증만 한다. `main.js` 7절에서 `submit` 이벤트의 기본 동작을 막고 필수값·이메일 형식을 확인한 뒤 안내 문구만 보여 준다.
+**이 사이트에서는** 백엔드가 없어 프론트 검증만 한다. `main.js` 8절에서 `submit` 이벤트의 기본 동작을 막고 필수값·이메일 형식을 확인한 뒤 안내 문구만 보여 준다.
 
 출처: [MDN Client-side form validation](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Form_validation) · [OWASP Input Validation Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html) · [MDN Event.preventDefault()](https://developer.mozilla.org/en-US/docs/Web/API/Event/preventDefault)
 </details>
@@ -237,14 +237,14 @@ button.addEventListener('click', handleClick);
 <details>
 <summary><b>Q11. 화살표 함수, 구조 분해 할당, map/filter, fetch, async/await는 각각 무엇이고 Promise는 무엇인가?</b></summary>
 
-이 문법들은 **데이터를 가져와(fetch, async/await) 고르고(filter) 바꿔서(map) 화면에 붙이는** 한 흐름으로 이어진다.
+이 문법들은 **데이터를 가져와(fetch, async/await) 필요한 것만 고르고(filter) 바꿔서(map) 화면에 붙이는** 한 흐름으로 이어진다.
 
 | 문법 | 한 줄 요약 | 예 |
 | --- | --- | --- |
 | 화살표 함수 | 함수를 짧게 쓰는 문법 | `const double = (n) => n * 2;` |
 | 구조 분해 할당 | 객체·배열에서 필요한 값만 꺼내 변수로 | `const { name, language } = repo;` |
 | `map` | 각 요소를 바꾼 새 배열 (개수 유지) | `repos.map(createProjectCard)` |
-| `filter` | 조건에 맞는 요소만 남긴 새 배열 (개수 줄어듦) | `repos.filter((r) => r.language === lang)` |
+| `filter` | 조건에 맞는 요소만 남긴 새 배열 (개수 줄어듦) | `messages.filter((m) => m !== '')` |
 | `fetch` | 네트워크 요청을 보내고 Promise를 돌려줌 | `fetch(url)` |
 | `async`/`await` | Promise가 끝날 때까지 기다리는 코드를 위에서 아래로 읽히게 씀 | `const res = await fetch(url);` |
 
@@ -253,7 +253,7 @@ button.addEventListener('click', handleClick);
 - `await`는 그 함수만 멈추고, 브라우저는 그동안 스크롤·클릭 처리를 계속한다.
 - `fetch`는 **네트워크가 끊겼을 때만 rejected**다. 403·404도 응답은 온 것이라 fulfilled이므로 `res.ok`를 직접 확인해야 한다.
 
-**이 사이트에서는** `main.js` 6절이 이 흐름 그대로다. `loadRepos`가 `await fetch` → `response.ok` 확인 → `await response.json()`으로 데이터를 받고, `renderProjects`가 `filter`(언어) → `map`(카드 HTML) → 화면에 붙인다. 카드를 만드는 `createProjectCard`는 구조 분해로 `({ name, description, language, ... })`를 받는 화살표 함수다.
+**이 사이트에서는** `main.js` 7절이 이 흐름 그대로다. `loadRepos`가 `await fetch` → `response.ok` 확인 → `await response.json()`으로 데이터를 받고, `renderProjects`가 `map`(저장소 → 카드 HTML)으로 바꿔 화면에 붙인다. `filter`는 문의 폼(8절)에서 에러 문구가 있는 칸만 골라 세는 데 쓴다. 카드를 만드는 `createProjectCard`는 구조 분해로 `({ name, description, language, ... })`를 받는 화살표 함수다.
 
 출처: [MDN Arrow functions](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions) · [MDN Destructuring](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring) · [MDN Using the Fetch API](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch) · [MDN Promise](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise)
 </details>
@@ -286,7 +286,7 @@ button.addEventListener('click', handleClick);
 
 엘리베이터로 보면 "지금 몇 층인가", "문이 열려 있는가"는 상태이고, 층 표시판은 상태를 보여 주는 화면이며, 건물 주소는 바뀌지 않으니 상태가 아니다.
 
-**이 사이트에서는** 상태 5개(`theme`, `isMenuOpen`, `repoStatus`, `currentLanguage`, `formErrors`)를 두고, 이벤트 함수는 상태만 바꾸고 render 함수만 DOM을 고치게 해서 React의 사고방식을 바닐라 JS로 연습했다.
+**이 사이트에서는** 상태 5개(`theme`, `isMenuOpen`, `selectedSkill`, `repoStatus`, `formErrors`)를 두고, 이벤트 함수는 상태만 바꾸고 render 함수만 DOM을 고치게 해서 React의 사고방식을 바닐라 JS로 연습했다.
 
 출처: [react.dev State: A Component's Memory](https://react.dev/learn/state-a-components-memory) · [react.dev Reacting to Input with State](https://react.dev/learn/reacting-to-input-with-state)
 </details>
@@ -301,20 +301,20 @@ button.addEventListener('click', handleClick);
 | Flexbox / Grid | 헤더 Flexbox(로고 왼쪽, 메뉴 오른쪽), 카드 Grid `repeat(auto-fit, minmax(260px, 1fr))` | `style.css` 4절 |
 | 섹션 높이 | 섹션마다 최소 한 화면 높이 `calc(100vh - 헤더 높이)`, 내용은 세로 가운데 | `style.css` 3절 |
 | 모바일 퍼스트, 768px·1024px | 기본 규칙은 휴대폰, `min-width` 768px·1024px에서 덧씌움. 767px 이하는 햄버거 메뉴 | `style.css` 5절 |
-| hover·transition·box-shadow | 버튼·카드·필터 버튼 hover(움직임 없이 색만 바뀜), 카드·버튼의 번지지 않는 단색 그림자 `6px 6px 0` | `style.css` |
+| hover·transition·box-shadow | 버튼·카드·기술 버튼 hover(움직임 없이 색만 바뀜), 카드·버튼의 번지지 않는 단색 그림자 `6px 6px 0` | `style.css` |
 | defer, const/let, addEventListener | `var`·`onclick`·인라인 style 없음 | 전체 |
 | 햄버거 메뉴 | `classList.toggle('active', ...)`로 열고 닫기, 메뉴 누르면 닫힘 | `main.js` 2절 |
 | 부드러운 스크롤 | `#` 링크 click → `preventDefault` → `scrollIntoView({ behavior: 'smooth' })` | `main.js` 3절 |
 | 헤더 변경, 맨 위로 버튼 | scroll 이벤트, 60px·300px 기준 | `main.js` 4절 |
 | 다크 모드 유지 | `localStorage`에 `theme` 저장, 열 때 복원 | `main.js` 1절 |
 | 스크롤 애니메이션 | Intersection Observer, `threshold: 0.2` | `main.js` 5절 |
-| 템플릿 리터럴, 구조분해, 화살표 함수 | 카드 HTML 생성, `({ name, description, ... }) =>` | `main.js` 6절 |
-| map / filter / forEach | 저장소 → 카드(map), 언어 필터(filter), 버튼 이벤트 연결(forEach) | `main.js` 6절 |
-| fetch + async/await, try/catch | `response.ok` 확인 후 실패면 에러로 처리 | `main.js` 6절 |
-| 로딩·성공·에러·빈 상태 | 스피너 "로딩 중...", 카드 목록, "프로젝트를 불러올 수 없습니다." + 다시 시도, "표시할 프로젝트가 없습니다." | `main.js` 6절 |
-| 403(요청 한도) 처리 | 에러 화면에 "시간당 60회 한도 초과" 안내를 덧붙임 | `main.js` 6절 |
-| 폼 검증 | 필수값, 이메일 형식, 칸 아래 에러 문구, `preventDefault` 후 성공 문구 | `main.js` 7절 |
-| 보너스: 언어별 필터 | 받아 온 저장소의 언어로 버튼을 만들고 `filter`로 목록 변경 | `main.js` 6절 |
+| 템플릿 리터럴, 구조분해, 화살표 함수 | 카드 HTML 생성, `({ name, description, ... }) =>` | `main.js` 7절 |
+| map / filter / forEach | 저장소 → 카드(map), 폼의 잘못된 칸 고르기(filter), 기술 버튼 이벤트 연결(forEach) | `main.js` 6·7·8절 |
+| fetch + async/await, try/catch | `response.ok` 확인 후 실패면 에러로 처리 | `main.js` 7절 |
+| 로딩·성공·에러·빈 상태 | 스피너 "로딩 중...", 카드 목록, "프로젝트를 불러올 수 없습니다." + 다시 시도, "표시할 프로젝트가 없습니다." | `main.js` 7절 |
+| 403(요청 한도) 처리 | 에러 화면에 "시간당 60회 한도 초과" 안내를 덧붙임 | `main.js` 7절 |
+| 폼 검증 | 필수값, 이메일 형식, 칸 아래 에러 문구, `preventDefault` 후 성공 문구 | `main.js` 8절 |
+| 기술 정의 보기 (추가) | Skills의 기술 버튼을 누르면 아래 칸에 정의와 출처가 나오고, 다시 누르면 접힘 | `main.js` 6절 |
 
 ## 4. 이벤트 → 상태 → 렌더링
 
@@ -324,8 +324,8 @@ button.addEventListener('click', handleClick);
 | --- | --- | --- |
 | 🌙 버튼 click | `theme` (`'light'` / `'dark'`) | `renderTheme`: html의 `data-theme`, 버튼 아이콘 |
 | ☰ 버튼 click, 메뉴 링크 click | `isMenuOpen` | `renderMenu`: 메뉴·햄버거의 `active` 클래스 |
-| 페이지 열림, 다시 시도 click | `repoStatus` (`loading` / `success` / `error` / `empty`) | `renderRepoStatus`: 안내 영역, 필터, 카드 |
-| 언어 필터 버튼 click | `currentLanguage` | `renderProjects`: 보이는 카드 |
+| 기술 버튼 click | `selectedSkill` (기술 키 또는 `null`) | `renderSkill`: 버튼 `active`, 정의 칸 |
+| 페이지 열림, 다시 시도 click | `repoStatus` (`loading` / `success` / `error` / `empty`) | `renderRepoStatus`: 안내 영역, 카드 |
 | 폼 submit, input | `formErrors`, `isFormSent` | `renderFormErrors`: 에러 문구, 빨간 테두리, 성공 문구 |
 
 `localStorage`는 상태 자체가 아니라, 새로 고침 뒤에도 상태를 되살리려고 적어 두는 기록이다.
@@ -349,7 +349,7 @@ button.addEventListener('click', handleClick);
 | 시맨틱 태그를 쓰는 이유와 구조 설계 기준 | `div`만 쓰면 화면은 같아도 브라우저·스크린 리더·검색 엔진이 영역의 뜻을 잃는다. 기준: 공통 위·아래는 header/footer, 핵심 내용은 main 하나, 메뉴로 이동하는 큰 덩어리는 제목 있는 section, 떼어 내도 뜻이 통하는 카드는 article |
 | Flexbox와 Grid의 차이와 선택 기준 | Flexbox는 1차원(한 방향으로 늘어놓기)이라 길이가 제각각인 메뉴에, Grid는 2차원(행과 열을 함께)이라 틀을 먼저 정하고 채우는 카드 목록에 썼다 |
 | querySelector → addEventListener 흐름 | 페이지가 열릴 때 `querySelector`로 요소를 찾아 두고 `addEventListener`로 함수를 등록만 해 둔다. 이벤트가 일어나면 그때 함수가 실행되어 `textContent`, `classList`로 화면을 바꾼다 |
-| 화살표 함수, 구조분해, map/filter | map은 항목을 바꾼 새 배열, filter는 조건에 맞는 항목만 남긴 새 배열을 만들고 원본은 그대로 둔다. 구조분해는 `repo.`을 반복하지 않고 필요한 값만 꺼낸다 |
+| 화살표 함수, 구조분해, map/filter | map은 항목을 바꾼 새 배열(저장소 → 카드), filter는 조건에 맞는 항목만 남긴 새 배열(에러가 있는 칸)을 만들고 원본은 그대로 둔다. 구조분해는 `repo.`을 반복하지 않고 필요한 값만 꺼낸다 |
 | fetch + async/await, 상태 UI | fetch로 요청하고 await로 응답을 기다린다. 403처럼 실패 응답에도 fetch는 에러를 내지 않으므로 `response.ok`를 확인한다. 화면은 `repoStatus` 하나를 보고 네 상태 중 하나로 그린다 |
 | 이벤트 → 상태 → DOM 업데이트 | 이벤트 함수는 상태만 바꾸고 render 함수가 상태를 보고 그린다. 상태 하나만 보면 화면이 어떤 모습일지 알 수 있다 (4절 표) |
 

@@ -89,6 +89,7 @@ body {
   margin: 0;
   font-family: var(--font-base);
   font-size: var(--font-size-base);
+  word-break: keep-all;   /* 한글이 단어 중간에서 줄바꿈되지 않게 ("서버에/서" 방지) */
   line-height: 1.6;
   color: var(--color-text);
   background-color: var(--color-bg);
@@ -138,8 +139,7 @@ h1, h2, h3,
 .logo,
 .nav-menu a,
 .btn,
-.filter-btn,
-.skill-list li,
+.skill-btn,
 .form-field label {
   font-family: var(--font-display);
 }
@@ -375,27 +375,8 @@ main > .hero {
   gap: var(--space-sm);
 }
 
-.skill-list li {
-  padding: var(--space-xs) var(--space-md);
-  border: var(--border-bold);
-  border-radius: var(--radius);
-  background-color: var(--color-card);
-  font-weight: 700;
-}
-
-
-/* ---------- 4-5. projects ---------- */
-
-/* 언어 필터 버튼: 사각형, 선택된 것(active)만 채운다 */
-.project-filters {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-sm);
-  margin-bottom: var(--space-lg);
-}
-
-.filter-btn {
+/* 기술 버튼: 누르면(active) 파랗게 채워지고 아래에 정의가 나온다 */
+.skill-btn {
   padding: var(--space-xs) var(--space-md);
   border: var(--border-bold);
   border-radius: var(--radius);
@@ -404,22 +385,39 @@ main > .hero {
   font-size: inherit;
   font-weight: 700;
   cursor: pointer;
-  transition: background-color var(--transition), color var(--transition), border-color var(--transition);
+  transition: background-color var(--transition), color var(--transition);
 }
 
-.filter-btn:hover {
+.skill-btn:hover {
   color: var(--color-primary);
 }
 
-.filter-btn.active {
+.skill-btn.active {
   background-color: var(--color-primary);
   color: #ffffff;
 }
 
-/* hidden 속성이 붙으면 숨긴다. 위에서 display: flex를 줬기 때문에 따로 적어 줘야 한다 */
-.project-filters[hidden] {
-  display: none;
+/* 정의 칸: 카드와 같은 굵은 테두리 + 단색 그림자 */
+.skill-detail {
+  width: 100%;
+  max-width: 640px;
+  margin: var(--space-lg) auto 0;
+  padding: var(--space-lg);
+  border: var(--border-bold);
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-bold);
 }
+
+.skill-detail h3 {
+  margin: 0 0 var(--space-sm);
+}
+
+.skill-detail p {
+  margin: 0 0 var(--space-md);
+}
+
+
+/* ---------- 4-5. projects ---------- */
 
 .projects-status {
   display: flex;

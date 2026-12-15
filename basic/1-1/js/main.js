@@ -17,7 +17,7 @@
 //   🌙 버튼 click                  → theme             → renderTheme
 //   ☰ 버튼 click, 메뉴 링크 click → isMenuOpen        → renderMenu
 //   페이지 열림, 다시 시도 click   → repoStatus        → renderRepoStatus
-//   언어 필터 버튼 click           → currentLanguage   → renderProjects
+//   기술 버튼 click                → selectedSkill     → renderSkill
 //   폼 submit, input               → formErrors        → renderFormErrors
 //
 // 목차
@@ -26,9 +26,10 @@
 //   3. 부드러운 스크롤    click + preventDefault + scrollIntoView
 //   4. 스크롤 반응        scroll (헤더 60px, 맨 위로 버튼 300px)
 //   5. 스크롤 애니메이션  Intersection Observer (threshold 0.2)
-//   6. 프로젝트 카드      배열 + map / filter / forEach, 템플릿 리터럴, 구조분해
+//   6. 기술 설명          click + 객체에서 정의 꺼내기
+//   7. 프로젝트 카드      배열 + map, 템플릿 리터럴, 구조분해
 //                         + fetch·async/await로 GitHub API 불러오기(로딩·성공·에러·빈 상태)
-//   7. 문의 폼            submit + input
+//   8. 문의 폼            submit + input, filter로 잘못된 칸 세기
 // =========================================================
 
 
@@ -150,10 +151,92 @@ revealTargets.forEach((section) => {
 });
 
 
-// ---------- 6. 프로젝트 카드 ----------
+// ---------- 6. 기술 설명 (Skills) ----------
+
+// 찾기
+const skillButtons = document.querySelectorAll('.skill-btn');
+const skillDetail = document.querySelector('.skill-detail');
+
+// 기술마다 정의와 출처. 키는 버튼의 data-skill 값과 같다
+const SKILLS = {
+  html: {
+    name: 'HTML',
+    definition: 'HyperText Markup Language. 웹 페이지의 구조와 의미를 태그로 표시하는 마크업 언어다. 제목, 문단, 링크 같은 내용이 "무엇인지"를 브라우저에 알려 준다.',
+    source: 'MDN HTML',
+    url: 'https://developer.mozilla.org/en-US/docs/Web/HTML',
+  },
+  css: {
+    name: 'CSS',
+    definition: 'Cascading Style Sheets. HTML 요소를 화면에 어떻게 보여 줄지(색, 글꼴, 크기, 배치)를 정하는 스타일 언어다. 규칙이 겹치면 우선순위에 따라 하나가 적용된다(cascade).',
+    source: 'MDN CSS',
+    url: 'https://developer.mozilla.org/en-US/docs/Web/CSS',
+  },
+  javascript: {
+    name: 'JavaScript',
+    definition: '웹 페이지에 동작을 더하는 프로그래밍 언어다. 이벤트에 반응하고, DOM을 바꾸고, 서버에서 데이터를 받아 온다. 이 설명 칸을 여닫는 것도 JavaScript다.',
+    source: 'MDN JavaScript',
+    url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript',
+  },
+  python: {
+    name: 'Python',
+    definition: '읽기 쉬운 문법을 가진 범용 프로그래밍 언어다. 들여쓰기로 코드 블록을 나누며, 자동화 스크립트부터 데이터 분석과 AI까지 폭넓게 쓰인다.',
+    source: 'Python 공식 문서',
+    url: 'https://docs.python.org/3/faq/general.html#what-is-python',
+  },
+  git: {
+    name: 'Git · GitHub',
+    definition: 'Git은 파일의 변경 기록을 저장하고 되돌릴 수 있게 해 주는 분산 버전 관리 시스템이다. GitHub는 Git 저장소를 인터넷에 올려 공유하고 함께 작업하게 해 주는 서비스다.',
+    source: 'GitHub Docs',
+    url: 'https://docs.github.com/en/get-started/start-your-journey/about-github-and-git',
+  },
+  docker: {
+    name: 'Docker',
+    definition: '애플리케이션과 실행에 필요한 것(라이브러리, 설정)을 컨테이너라는 상자에 담아, 어느 컴퓨터에서나 똑같이 실행되게 해 주는 플랫폼이다.',
+    source: 'Docker Docs',
+    url: 'https://docs.docker.com/get-started/docker-overview/',
+  },
+};
+
+// 상태: 지금 펼쳐진 기술의 키. 아무것도 안 펼쳤으면 null
+let selectedSkill = null;
+
+// 바꾸기: 상태를 보고 버튼 모양과 설명 칸을 그린다
+const renderSkill = () => {
+  skillButtons.forEach((button) => {
+    const isSelected = button.dataset.skill === selectedSkill;
+    button.classList.toggle('active', isSelected);
+    button.setAttribute('aria-expanded', String(isSelected));
+  });
+
+  if (selectedSkill === null) {
+    skillDetail.hidden = true;
+    return;
+  }
+
+  // 구조분해: SKILLS['html'] 객체에서 필요한 값만 꺼낸다
+  const { name, definition, source, url } = SKILLS[selectedSkill];
+  skillDetail.innerHTML = `
+    <h3>${name}</h3>
+    <p>${definition}</p>
+    <a href="${url}" target="_blank" rel="noopener">출처: ${source}</a>
+  `;
+  skillDetail.hidden = false;
+};
+
+// 연결: 기술 버튼을 누르면 그 기술을 펼친다. 이미 펼친 것을 다시 누르면 접는다
+// forEach: 목록의 항목마다 같은 일을 한다. 값을 돌려주지 않는다(새 배열을 만드는 map과의 차이)
+skillButtons.forEach((button) => {
+  button.addEventListener('click', () => {
+    const skill = button.dataset.skill;
+    selectedSkill = selectedSkill === skill ? null : skill;   // 이벤트 → 상태 변경
+    renderSkill();                                            // → 화면 업데이트
+  });
+});
+
+
+// ---------- 7. 프로젝트 카드 ----------
 
 const projectGrid = document.querySelector('.project-grid');
-const projectFilters = document.querySelector('.project-filters');
 
 const projectStatus = document.querySelector('.projects-status');
 
@@ -165,9 +248,6 @@ const REPOS_URL = `https://api.github.com/users/${GITHUB_USER}/repos?sort=update
 const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (char) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[char]);
-
-// 언어가 비어 있는(null) 저장소는 '기타'로 묶는다
-const getLanguage = ({ language }) => language || '기타';
 
 // 저장소 객체 하나 → 카드 HTML 문자열 하나
 // 매개변수 자리의 { ... }가 구조분해 할당: repo.name, repo.description ... 을 한 번에 꺼내 변수로 만든다.
@@ -182,51 +262,13 @@ const createProjectCard = ({ name, description, language, stargazers_count: star
 `;
 // ↑ 백틱(`)으로 감싼 문자열이 템플릿 리터럴: 여러 줄을 그대로 쓰고, ${ } 안에 변수를 끼워 넣는다
 
-let allRepos = [];               // 화면에 보여 줄 수 있는 저장소 전체
-let currentLanguage = '전체';    // 지금 선택된 언어 필터
+let allRepos = [];   // 받아 온 저장소 전체
 
 // 카드 목록 그리기
+// map: 배열의 항목 하나하나를 다른 값으로 바꾼 "새 배열"을 만든다 (저장소 → 카드 HTML)
+// join(''): 카드 HTML 배열을 문자열 하나로 이어 붙인다
 const renderProjects = () => {
-  // filter: 조건이 true인 항목만 남긴 "새 배열"을 만든다
-  const visibleRepos = currentLanguage === '전체'
-    ? allRepos
-    : allRepos.filter((repo) => getLanguage(repo) === currentLanguage);
-
-  // map: 배열의 항목 하나하나를 다른 값으로 바꾼 "새 배열"을 만든다 (저장소 → 카드 HTML)
-  // join(''): 카드 HTML 배열을 문자열 하나로 이어 붙인다
-  projectGrid.innerHTML = visibleRepos.map(createProjectCard).join('');
-};
-
-// 언어 필터 버튼 그리기
-const renderFilters = () => {
-  const languages = allRepos.map(getLanguage);           // ['JavaScript', 'Python', 'Python', ...]
-  const filterNames = ['전체', ...new Set(languages)];   // Set으로 중복 제거, ...로 배열에 펼쳐 넣기
-
-  projectFilters.innerHTML = filterNames.map((lang) => `
-    <button type="button" class="filter-btn" data-language="${escapeHtml(lang)}">${escapeHtml(lang)}</button>
-  `).join('');
-
-  const filterButtons = projectFilters.querySelectorAll('.filter-btn');
-
-  // 선택된 버튼에만 active를 붙인다
-  const updateActiveButton = () => {
-    filterButtons.forEach((button) => {
-      const isActive = button.dataset.language === currentLanguage;
-      button.classList.toggle('active', isActive);
-      button.setAttribute('aria-pressed', String(isActive));
-    });
-  };
-
-  // forEach: 배열(목록)의 항목마다 같은 일을 한다. 값을 돌려주지 않는다(map과의 차이)
-  filterButtons.forEach((button) => {
-    button.addEventListener('click', () => {
-      currentLanguage = button.dataset.language;   // 이벤트 → 상태 변경
-      updateActiveButton();                         // → 화면 업데이트
-      renderProjects();
-    });
-  });
-
-  updateActiveButton();
+  projectGrid.innerHTML = allRepos.map(createProjectCard).join('');
 };
 
 // ----- API 불러오기와 상태별 화면 -----
@@ -236,7 +278,7 @@ const renderFilters = () => {
 let repoStatus = 'loading';
 let errorDetail = '';   // 에러일 때 덧붙일 설명 (예: 요청 한도 초과)
 
-// 상태(repoStatus)를 보고 안내 영역·필터·카드 목록을 그린다
+// 상태(repoStatus)를 보고 안내 영역과 카드 목록을 그린다
 const renderRepoStatus = () => {
   if (repoStatus === 'loading') {
     projectStatus.innerHTML = `
@@ -257,10 +299,8 @@ const renderRepoStatus = () => {
     projectStatus.innerHTML = '';   // success: 안내 문구 없이 카드만 보인다
   }
 
-  // 성공했을 때만 필터 버튼을 보이고, 그 밖에는 카드 목록을 비운다
-  projectFilters.hidden = repoStatus !== 'success';
+  // 성공했을 때만 카드를 그리고, 그 밖에는 카드 목록을 비운다
   if (repoStatus === 'success') {
-    renderFilters();
     renderProjects();
   } else {
     projectGrid.innerHTML = '';
@@ -289,7 +329,6 @@ const loadRepos = async () => {
 
     const repos = await response.json();   // 응답 본문(JSON 글자)을 JS 배열로 바꾼다
     allRepos = repos;
-    currentLanguage = '전체';
     repoStatus = repos.length === 0 ? 'empty' : 'success';
   } catch (error) {
     console.error(error);   // 개발자 도구 Console에 원인을 남긴다
@@ -303,7 +342,7 @@ const loadRepos = async () => {
 loadRepos();
 
 
-// ---------- 7. 문의 폼 ----------
+// ---------- 8. 문의 폼 ----------
 
 // 찾기
 // querySelector: CSS 선택자에 맞는 "첫 번째" 요소 하나를 돌려준다
@@ -375,8 +414,10 @@ contactForm.addEventListener('submit', (event) => {
     formErrors[field.id] = validateField(field);
   });
 
-  // Object.values: 객체의 값만 모은 배열. every: 모든 항목이 조건을 만족하면 true
-  const isFormValid = Object.values(formErrors).every((message) => message === '');
+  // Object.values: 객체의 값만 모은 배열 → ['', '필수 입력 항목입니다.', '']
+  // filter: 조건이 true인 항목만 남긴 "새 배열". 여기서는 에러 문구가 있는 칸만 남긴다
+  const invalidMessages = Object.values(formErrors).filter((message) => message !== '');
+  const isFormValid = invalidMessages.length === 0;   // 잘못된 칸이 0개면 통과
   isFormSent = isFormValid;
 
   renderFormErrors();
