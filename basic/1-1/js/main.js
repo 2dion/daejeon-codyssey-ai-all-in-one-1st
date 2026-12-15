@@ -254,13 +254,13 @@ const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (char) => ({
 // stargazers_count: stars 는 "stargazers_count 값을 꺼내서 stars라는 짧은 이름으로 쓰겠다"는 뜻
 const createProjectCard = ({ name, description, language, stargazers_count: stars, html_url: url }) => `
   <article class="project-card">
-    <h3 title="${escapeHtml(name)}">${escapeHtml(name)}</h3>
+    <h3>${escapeHtml(name)}</h3>
     <p class="project-desc" title="${escapeHtml(description || '')}">${escapeHtml(description || '설명이 없습니다.')}</p>
     <p class="project-meta">${escapeHtml(language || '기타')} · ★ ${stars}</p>
     <a href="${escapeHtml(url)}" target="_blank" rel="noopener">저장소 보기</a>
   </article>
 `;
-// title: 말줄임표로 잘린 제목·설명은 마우스를 올리면 전체 글이 보인다
+// title: 말줄임표로 잘린 설명은 마우스를 올리면 전체 글이 보인다
 // ↑ 백틱(`)으로 감싼 문자열이 템플릿 리터럴: 여러 줄을 그대로 쓰고, ${ } 안에 변수를 끼워 넣는다
 
 let allRepos = [];   // 받아 온 저장소 전체
