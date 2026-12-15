@@ -15,6 +15,7 @@
 //   4. 스크롤 반응        scroll (헤더 60px, 맨 위로 버튼 300px)
 //   5. 스크롤 애니메이션  Intersection Observer (threshold 0.2)
 //   6. 프로젝트 카드      배열 + map / filter / forEach, 템플릿 리터럴, 구조분해
+//                         + fetch·async/await로 GitHub API 불러오기(로딩·성공·에러·빈 상태)
 //   7. 문의 폼            submit + input
 // =========================================================
 
@@ -134,14 +135,11 @@ revealTargets.forEach((section) => {
 const projectGrid = document.querySelector('.project-grid');
 const projectFilters = document.querySelector('.project-filters');
 
-// 예시 데이터: GitHub API가 돌려주는 저장소 정보와 같은 모양(같은 키 이름)으로 만들었다.
-// 6단계에서 이 배열 대신 진짜 API 응답을 넣으면, 아래 코드는 그대로 동작한다.
-const sampleRepos = [
-  { name: 'portfolio', description: '순수 HTML·CSS·JS로 만든 반응형 포트폴리오', language: 'JavaScript', stargazers_count: 2, html_url: 'https://github.com/' },
-  { name: 'quiz-game', description: 'JSON에 상태를 저장하는 Python 콘솔 퀴즈 게임', language: 'Python', stargazers_count: 5, html_url: 'https://github.com/' },
-  { name: 'mini-npu', description: 'MAC 연산으로 패턴을 판정하는 작은 NPU 시뮬레이터', language: 'Python', stargazers_count: 3, html_url: 'https://github.com/' },
-  { name: 'dev-workspace', description: null, language: 'Dockerfile', stargazers_count: 0, html_url: 'https://github.com/' },
-];
+const projectStatus = document.querySelector('.projects-status');
+
+// GitHub API 주소: 2dion의 공개 저장소 목록. 최근에 수정한 순서로, 한 번에 최대 100개
+const GITHUB_USER = '2dion';
+const REPOS_URL = `https://api.github.com/users/${GITHUB_USER}/repos?sort=updated&per_page=100`;
 
 // 저장소 설명처럼 바깥에서 온 글자를 HTML에 넣을 때, < > 같은 기호가 태그로 해석되지 않게 바꿔 준다
 const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (char) => ({
@@ -211,10 +209,78 @@ const renderFilters = () => {
   updateActiveButton();
 };
 
-// 시작: 저장소 전체를 그린다 (포크도 구분하지 않고 그대로 보여 준다)
-allRepos = sampleRepos;
-renderFilters();
-renderProjects();
+// ----- API 불러오기와 상태별 화면 -----
+
+// 상태 하나로 지금 화면이 어떤 모습이어야 하는지 정한다
+// 'loading' | 'success' | 'error' | 'empty'
+let repoStatus = 'loading';
+let errorDetail = '';   // 에러일 때 덧붙일 설명 (예: 요청 한도 초과)
+
+// 상태(repoStatus)를 보고 안내 영역·필터·카드 목록을 그린다
+const renderRepoStatus = () => {
+  if (repoStatus === 'loading') {
+    projectStatus.innerHTML = `
+      <span class="spinner" aria-hidden="true"></span>
+      <p>로딩 중...</p>
+    `;
+  } else if (repoStatus === 'error') {
+    projectStatus.innerHTML = `
+      <p>프로젝트를 불러올 수 없습니다.</p>
+      ${errorDetail ? `<p class="status-detail">${escapeHtml(errorDetail)}</p>` : ''}
+      <button type="button" class="btn btn-outline retry-btn">다시 시도</button>
+    `;
+    // 방금 만든 "다시 시도" 버튼을 찾아 클릭 이벤트를 연결한다
+    projectStatus.querySelector('.retry-btn').addEventListener('click', loadRepos);
+  } else if (repoStatus === 'empty') {
+    projectStatus.innerHTML = '<p>표시할 프로젝트가 없습니다.</p>';
+  } else {
+    projectStatus.innerHTML = '';   // success: 안내 문구 없이 카드만 보인다
+  }
+
+  // 성공했을 때만 필터 버튼을 보이고, 그 밖에는 카드 목록을 비운다
+  projectFilters.hidden = repoStatus !== 'success';
+  if (repoStatus === 'success') {
+    renderFilters();
+    renderProjects();
+  } else {
+    projectGrid.innerHTML = '';
+  }
+};
+
+// async가 붙은 함수 안에서만 await를 쓸 수 있다.
+// await = "이 일(서버 응답)이 끝날 때까지 이 함수 안에서만 기다린다". 그동안 페이지의 다른 동작은 멈추지 않는다
+const loadRepos = async () => {
+  repoStatus = 'loading';
+  errorDetail = '';
+  renderRepoStatus();
+
+  // try 안에서 문제가 생기면(인터넷 끊김, 서버 오류 등) 바로 catch로 넘어간다
+  try {
+    const response = await fetch(REPOS_URL);   // 서버에 요청을 보내고 응답이 올 때까지 기다린다
+
+    // fetch는 서버가 "실패"라고 답해도(403, 404 등) 에러를 내지 않는다.
+    // 그래서 response.ok(200번대 성공인지)를 직접 확인하고, 아니면 에러를 던진다
+    if (!response.ok) {
+      if (response.status === 403) {
+        errorDetail = 'GitHub 요청 한도(인증 없이 시간당 60회)를 넘었습니다. 잠시 후 다시 시도해 주세요.';
+      }
+      throw new Error(`GitHub API 응답 오류: ${response.status}`);
+    }
+
+    const repos = await response.json();   // 응답 본문(JSON 글자)을 JS 배열로 바꾼다
+    allRepos = repos;
+    currentLanguage = '전체';
+    repoStatus = repos.length === 0 ? 'empty' : 'success';
+  } catch (error) {
+    console.error(error);   // 개발자 도구 Console에 원인을 남긴다
+    repoStatus = 'error';
+  }
+
+  renderRepoStatus();
+};
+
+// 페이지가 열리면 바로 불러온다
+loadRepos();
 
 
 // ---------- 7. 문의 폼 ----------

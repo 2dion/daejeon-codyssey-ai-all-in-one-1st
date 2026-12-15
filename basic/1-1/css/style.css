@@ -389,9 +389,42 @@ main > .hero {
   color: #ffffff;
 }
 
+/* hidden 속성이 붙으면 숨긴다. 위에서 display: flex를 줬기 때문에 따로 적어 줘야 한다 */
+.project-filters[hidden] {
+  display: none;
+}
+
 .projects-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
   text-align: center;
   color: var(--color-text-muted);
+}
+
+.projects-status p {
+  margin: 0;
+}
+
+.status-detail {
+  font-size: 0.9rem;
+}
+
+/* 로딩 스피너: 테두리 한쪽만 색을 다르게 한 원을 계속 돌린다 */
+.spinner {
+  width: 36px;
+  height: 36px;
+  border: 4px solid var(--color-border);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* Grid: 행과 열이 있는 바둑판 배치.
