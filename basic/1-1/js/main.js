@@ -137,11 +137,10 @@ const projectFilters = document.querySelector('.project-filters');
 // 예시 데이터: GitHub API가 돌려주는 저장소 정보와 같은 모양(같은 키 이름)으로 만들었다.
 // 6단계에서 이 배열 대신 진짜 API 응답을 넣으면, 아래 코드는 그대로 동작한다.
 const sampleRepos = [
-  { name: 'portfolio', description: '순수 HTML·CSS·JS로 만든 반응형 포트폴리오', language: 'JavaScript', stargazers_count: 2, html_url: 'https://github.com/', fork: false },
-  { name: 'quiz-game', description: 'JSON에 상태를 저장하는 Python 콘솔 퀴즈 게임', language: 'Python', stargazers_count: 5, html_url: 'https://github.com/', fork: false },
-  { name: 'mini-npu', description: 'MAC 연산으로 패턴을 판정하는 작은 NPU 시뮬레이터', language: 'Python', stargazers_count: 3, html_url: 'https://github.com/', fork: false },
-  { name: 'dev-workspace', description: null, language: 'Dockerfile', stargazers_count: 0, html_url: 'https://github.com/', fork: false },
-  { name: 'someone-else-repo', description: '다른 사람 저장소를 복사(fork)해 온 것', language: 'JavaScript', stargazers_count: 0, html_url: 'https://github.com/', fork: true },
+  { name: 'portfolio', description: '순수 HTML·CSS·JS로 만든 반응형 포트폴리오', language: 'JavaScript', stargazers_count: 2, html_url: 'https://github.com/' },
+  { name: 'quiz-game', description: 'JSON에 상태를 저장하는 Python 콘솔 퀴즈 게임', language: 'Python', stargazers_count: 5, html_url: 'https://github.com/' },
+  { name: 'mini-npu', description: 'MAC 연산으로 패턴을 판정하는 작은 NPU 시뮬레이터', language: 'Python', stargazers_count: 3, html_url: 'https://github.com/' },
+  { name: 'dev-workspace', description: null, language: 'Dockerfile', stargazers_count: 0, html_url: 'https://github.com/' },
 ];
 
 // 저장소 설명처럼 바깥에서 온 글자를 HTML에 넣을 때, < > 같은 기호가 태그로 해석되지 않게 바꿔 준다
@@ -212,8 +211,8 @@ const renderFilters = () => {
   updateActiveButton();
 };
 
-// 시작: 포크(남의 저장소를 복사해 온 것)는 빼고 내 저장소만 남긴 뒤 그린다
-allRepos = sampleRepos.filter(({ fork }) => !fork);
+// 시작: 저장소 전체를 그린다 (포크도 구분하지 않고 그대로 보여 준다)
+allRepos = sampleRepos;
 renderFilters();
 renderProjects();
 
