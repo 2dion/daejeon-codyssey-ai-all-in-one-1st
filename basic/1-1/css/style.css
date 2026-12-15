@@ -20,18 +20,17 @@
    색을 바꾸고 싶으면 이곳 한 줄만 고치면 사이트 전체가 바뀐다. */
 :root {
   /* 색 */
-  --color-bg: #ffffff;
-  --color-bg-soft: #f3f4f6;
+  --color-bg: #f2f2f2;        /* 페이지 바탕: 완전한 흰색 대신 옅은 회색 */
+  --color-bg-soft: #e6e6e6;   /* 바탕보다 한 단계 진한 회색 (스크롤 후 헤더, 푸터, 태그) */
   --color-text: #1f2937;
   --color-text-muted: #6b7280;
   --color-primary: #2563eb;
   --color-primary-hover: #1d4ed8;
-  --color-border: #e5e7eb;
+  --color-border: #d4d4d4;   /* 회색 바탕에서도 보이도록 조금 진하게 */
   --color-card: #ffffff;
   --color-error: #dc2626;
   --color-success: #16a34a;
   --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.08);
-  --shadow-card-hover: 0 8px 20px rgba(0, 0, 0, 0.12);
 
   /* 글꼴 */
   --font-base: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
@@ -66,7 +65,6 @@
   --color-border: #374151;
   --color-card: #1f2937;
   --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.4);
-  --shadow-card-hover: 0 8px 20px rgba(0, 0, 0, 0.6);
 }
 
 
@@ -144,8 +142,8 @@ h2 {
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
-  /* transition: 아래 :hover로 값이 바뀔 때 0.2초에 걸쳐 부드럽게 바뀐다 */
-  transition: background-color var(--transition), color var(--transition), transform var(--transition);
+  /* transition: 아래 :hover로 색이 바뀔 때 0.2초에 걸쳐 부드럽게 바뀐다 */
+  transition: background-color var(--transition), color var(--transition), border-color var(--transition);
 }
 
 .btn-primary {
@@ -156,7 +154,6 @@ h2 {
 .btn-primary:hover {
   background-color: var(--color-primary-hover);
   border-color: var(--color-primary-hover);
-  transform: translateY(-2px);
 }
 
 .btn-outline {
@@ -167,7 +164,6 @@ h2 {
 .btn-outline:hover {
   background-color: var(--color-primary);
   color: #ffffff;
-  transform: translateY(-2px);
 }
 
 
@@ -225,15 +221,15 @@ h2 {
   width: 40px;
   height: 40px;
   border: 1px solid var(--color-border);
-  border-radius: 50%;
+  border-radius: var(--radius);
   background-color: var(--color-bg-soft);
   font-size: 1.1rem;
   cursor: pointer;
-  transition: transform var(--transition);
+  transition: border-color var(--transition);
 }
 
 .theme-toggle:hover {
-  transform: rotate(20deg);
+  border-color: var(--color-primary);
 }
 
 /* 햄버거 버튼: span 세 개를 가로줄 세 개로 보이게 쌓는다 */
@@ -349,7 +345,7 @@ main > .hero {
 .skill-list li {
   padding: var(--space-xs) var(--space-md);
   border: 1px solid var(--color-border);
-  border-radius: 999px;   /* 알약 모양 */
+  border-radius: var(--radius);
   background-color: var(--color-bg-soft);
 }
 
@@ -368,7 +364,7 @@ main > .hero {
 .filter-btn {
   padding: var(--space-xs) var(--space-md);
   border: 1px solid var(--color-border);
-  border-radius: 999px;
+  border-radius: var(--radius);
   background-color: var(--color-bg-soft);
   color: var(--color-text);
   font: inherit;
@@ -443,12 +439,12 @@ main > .hero {
   border-radius: var(--radius);
   background-color: var(--color-card);
   box-shadow: var(--shadow-card);
-  transition: transform var(--transition), box-shadow var(--transition);
+  transition: border-color var(--transition);
 }
 
+/* hover: 카드가 움직이지 않고 테두리 색만 바뀐다 */
 .project-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-card-hover);
+  border-color: var(--color-primary);
 }
 
 .project-card h3 {
@@ -496,6 +492,11 @@ main > .hero {
   color: var(--color-text);
   font: inherit;
   transition: border-color var(--transition);
+}
+
+.form-field textarea {
+  resize: vertical;   /* 너비는 고정, 높이만 끌어서 조절 */
+  min-height: 120px;
 }
 
 .form-field input:focus,
@@ -558,7 +559,7 @@ main > .hero {
   width: 44px;
   height: 44px;
   border: none;
-  border-radius: 50%;
+  border-radius: var(--radius);
   background-color: var(--color-primary);
   color: #ffffff;
   font-size: 1.2rem;
@@ -578,19 +579,16 @@ main > .hero {
 
 /* ---------- 4-9. 스크롤 애니메이션 ---------- */
 
-/* reveal이 붙은 섹션의 내용물: 처음엔 투명하고 30px 아래에 있다.
-   화면에 20% 들어오면 JS가 revealed를 붙인다 → 0.6초에 걸쳐 제자리로 떠오른다.
-   섹션 자체가 아니라 안쪽 내용(> *)을 움직이는 이유: 섹션 위치가 그대로여야
-   메뉴로 이동할 때 정확한 자리에 멈춘다. */
+/* reveal이 붙은 섹션의 내용물: 처음엔 투명하다.
+   화면에 20% 들어오면 JS가 revealed를 붙인다 → 0.4초에 걸쳐 나타난다(움직임 없이 흐려졌다 선명해지기만).
+   섹션 자체가 아니라 안쪽 내용(> *)에 적용해서 섹션 위치는 그대로 둔다. */
 .reveal > * {
   opacity: 0;
-  transform: translateY(30px);
-  transition: opacity 0.6s ease, transform 0.6s ease;
+  transition: opacity 0.4s ease;
 }
 
 .reveal.revealed > * {
   opacity: 1;
-  transform: none;
 }
 
 
