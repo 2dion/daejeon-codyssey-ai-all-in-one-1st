@@ -480,19 +480,36 @@ main > .hero {
   box-shadow: 6px 6px 0 var(--color-primary);
 }
 
+/* 카드 안 높이를 고정해서, 어느 카드든 "언어 · ★"와 "저장소 보기"가 같은 자리에 오게 한다.
+   제목은 한 줄, 설명은 두 줄까지만 보이고 넘치면 말줄임표(…)로 자른다. */
 .project-card h3 {
   margin: 0 0 var(--space-sm);
   font-weight: 700;
+  white-space: nowrap;       /* 줄바꿈하지 않고 */
+  overflow: hidden;          /* 넘친 부분은 숨기고 */
+  text-overflow: ellipsis;   /* 잘린 자리에 … 표시 */
 }
 
 .project-card p {
   margin: 0 0 var(--space-sm);
 }
 
+.project-desc {
+  display: -webkit-box;        /* 여러 줄 말줄임표를 쓰기 위한 표시 방식 */
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;       /* 두 줄까지만 보이고 나머지는 … */
+  line-clamp: 2;
+  overflow: hidden;
+  height: calc(1.6em * 2);     /* 설명이 한 줄이어도 두 줄 높이를 차지 → 아래 줄 위치가 고정된다 */
+  overflow-wrap: anywhere;     /* 띄어쓰기 없는 긴 글자도 칸 안에서 자른다 */
+}
+
 .project-meta {
   color: var(--color-text-muted);
   font-size: 0.9rem;
-  margin-top: auto;   /* 설명 길이가 달라도 메타 정보는 카드 아래쪽에 붙는다 */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 
