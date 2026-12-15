@@ -8,6 +8,18 @@
 //
 // defer로 연결했으므로 이 파일이 실행될 때는 HTML이 이미 다 읽혀 있다.
 //
+// 이벤트 → 상태 → 렌더링
+//   화면을 바꾸는 기능은 모두 같은 모양으로 짰다.
+//   이벤트가 생기면 상태 변수만 바꾸고, render 함수가 그 상태를 보고 화면을 그린다.
+//   (상태 = "지금 화면이 어떤 모습이어야 하는지"를 담은 값. 다음 미션의 React가 이 방식이다)
+//
+//   이벤트                         → 상태              → 렌더링
+//   🌙 버튼 click                  → theme             → renderTheme
+//   ☰ 버튼 click, 메뉴 링크 click → isMenuOpen        → renderMenu
+//   페이지 열림, 다시 시도 click   → repoStatus        → renderRepoStatus
+//   언어 필터 버튼 click           → currentLanguage   → renderProjects
+//   폼 submit, input               → formErrors        → renderFormErrors
+//
 // 목차
 //   1. 다크 모드          click + localStorage
 //   2. 햄버거 메뉴        click + classList.toggle
@@ -22,29 +34,32 @@
 
 // ---------- 1. 다크 모드 ----------
 
-// 1. 찾기
+// 찾기
 const root = document.documentElement;   // <html> 태그. 여기에 data-theme을 붙인다
 const themeToggle = document.querySelector('.theme-toggle');
 const THEME_KEY = 'theme';               // localStorage에 저장할 때 쓰는 이름(키)
 
-// 3. 바꾸기: 테마 값('light' 또는 'dark')을 받아 화면에 반영한다.
+// 상태: 'light' 또는 'dark'.
+// 페이지를 열 때 localStorage에 적어 둔 기록이 있으면 그것으로, 없으면 'light'로 시작한다.
+// localStorage는 상태를 페이지 밖에 적어 두는 메모장이라 새로 고침해도 남아 있다.
+let theme = localStorage.getItem(THEME_KEY) || 'light';
+
+// 렌더링: theme을 보고 화면을 그린다.
 // <html data-theme="dark">가 되면 CSS의 [data-theme="dark"] 변수가 켜져 전체 색이 바뀐다.
-const applyTheme = (theme) => {
+const renderTheme = () => {
   root.dataset.theme = theme;            // dataset.theme = data-theme 속성
   themeToggle.textContent = theme === 'dark' ? '☀️' : '🌙';
   themeToggle.setAttribute('aria-label', theme === 'dark' ? '라이트 모드로 전환' : '다크 모드로 전환');
 };
 
-// 페이지를 열 때: 저장해 둔 테마가 있으면 그것을, 없으면 'light'로 시작한다.
-// localStorage는 브라우저에 남는 저장소라서 새로 고침하거나 창을 닫았다 열어도 값이 남아 있다.
-applyTheme(localStorage.getItem(THEME_KEY) || 'light');
-
-// 2. 연결: 버튼을 누르면 지금과 반대 테마로 바꾸고, 그 값을 저장한다
+// 이벤트: 버튼 click → 상태를 반대로 바꾸고, 기록해 두고, 다시 그린다
 themeToggle.addEventListener('click', () => {
-  const nextTheme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-  applyTheme(nextTheme);
-  localStorage.setItem(THEME_KEY, nextTheme);
+  theme = theme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem(THEME_KEY, theme);
+  renderTheme();
 });
+
+renderTheme();   // 처음 한 번 그리기
 
 
 // ---------- 2. 햄버거 메뉴 (모바일) ----------
@@ -52,18 +67,22 @@ themeToggle.addEventListener('click', () => {
 const hamburger = document.querySelector('.hamburger');
 const siteNav = document.querySelector('.site-nav');
 
-// 메뉴를 열거나 닫는다. isOpen이 true면 열기, false면 닫기
-const setMenuOpen = (isOpen) => {
+// 상태: 메뉴가 열려 있으면 true
+let isMenuOpen = false;
+
+// 렌더링: isMenuOpen을 보고 active 클래스를 붙이거나 뗀다
+const renderMenu = () => {
   // classList.toggle(이름, 조건): 조건이 true면 붙이고 false면 뗀다
-  siteNav.classList.toggle('active', isOpen);
-  hamburger.classList.toggle('active', isOpen);
-  hamburger.setAttribute('aria-expanded', String(isOpen));   // 스크린 리더에 열림 상태를 알린다
-  hamburger.setAttribute('aria-label', isOpen ? '메뉴 닫기' : '메뉴 열기');
+  siteNav.classList.toggle('active', isMenuOpen);
+  hamburger.classList.toggle('active', isMenuOpen);
+  hamburger.setAttribute('aria-expanded', String(isMenuOpen));   // 스크린 리더에 열림 상태를 알린다
+  hamburger.setAttribute('aria-label', isMenuOpen ? '메뉴 닫기' : '메뉴 열기');
 };
 
+// 이벤트: ☰ click → 상태 뒤집기 → 다시 그리기
 hamburger.addEventListener('click', () => {
-  // classList.contains: 지금 active가 붙어 있는지(열려 있는지) 확인
-  setMenuOpen(!siteNav.classList.contains('active'));
+  isMenuOpen = !isMenuOpen;
+  renderMenu();
 });
 
 
@@ -81,7 +100,8 @@ anchorLinks.forEach((link) => {
     // 링크의 기본 동작은 "그 위치로 순간이동"이다. 막고, 대신 부드럽게 이동시킨다
     event.preventDefault();
     target.scrollIntoView({ behavior: 'smooth' });
-    setMenuOpen(false);   // 모바일에서 메뉴를 누르면 이동하면서 메뉴를 닫는다
+    isMenuOpen = false;   // 모바일에서 메뉴를 누르면 이동하면서 메뉴를 닫는다
+    renderMenu();
   });
 });
 
@@ -285,7 +305,7 @@ loadRepos();
 
 // ---------- 7. 문의 폼 ----------
 
-// 1. 찾기
+// 찾기
 // querySelector: CSS 선택자에 맞는 "첫 번째" 요소 하나를 돌려준다
 const contactForm = document.querySelector('.contact-form');
 const formSuccess = document.querySelector('.form-success');
@@ -308,54 +328,62 @@ const validateField = (field) => {
   return '';
 };
 
-// 3. 바꾸기: 입력칸 바로 아래 에러 자리(<p id="name-error"> 등)에 문구를 넣고,
-// 입력칸에 invalid 클래스를 붙이거나 떼서 빨간 테두리를 켜고 끈다
-const showFieldError = (field, message) => {
-  const errorElement = document.querySelector(`#${field.id}-error`);
-  errorElement.textContent = message;   // textContent: 글자만 넣는다(태그로 해석하지 않아 안전)
+// 상태: 칸마다 에러 문구. 빈 문자열('')이면 문제 없음
+const formErrors = { name: '', email: '', message: '' };
+let isFormSent = false;   // 검사를 통과해 "보냈다"는 안내를 보여 줄지
 
-  if (message) {
-    field.classList.add('invalid');
-  } else {
-    field.classList.remove('invalid');
-  }
+// 렌더링: formErrors와 isFormSent를 보고 에러 문구·빨간 테두리·성공 문구를 그린다
+const renderFormErrors = () => {
+  formFields.forEach((field) => {
+    const message = formErrors[field.id];
+    const errorElement = document.querySelector(`#${field.id}-error`);
+    errorElement.textContent = message;   // textContent: 글자만 넣는다(태그로 해석하지 않아 안전)
+
+    if (message) {
+      field.classList.add('invalid');
+    } else {
+      field.classList.remove('invalid');
+    }
+  });
+
+  formSuccess.textContent = isFormSent
+    ? '메시지가 확인되었습니다. 감사합니다! (데모라 실제로 전송되지는 않습니다)'
+    : '';
 };
 
-// 2. 연결 (input 이벤트): 글자를 한 자 칠 때마다 실행된다.
+// 이벤트 (input): 글자를 한 자 칠 때마다 실행된다.
 // 이미 에러가 난 칸만 다시 검사해서, 고치는 순간 에러가 사라지게 한다.
 // (처음 입력하는 중에는 아직 다 안 쓴 것이므로 에러를 띄우지 않는다)
 formFields.forEach((field) => {
   field.addEventListener('input', () => {
-    formSuccess.textContent = '';
-    if (field.classList.contains('invalid')) {
-      showFieldError(field, validateField(field));
+    isFormSent = false;
+    if (formErrors[field.id]) {
+      formErrors[field.id] = validateField(field);
     }
+    renderFormErrors();
   });
 });
 
-// 2. 연결 (submit 이벤트): Send 버튼을 누르거나 입력칸에서 Enter를 치면 실행된다
+// 이벤트 (submit): Send 버튼을 누르거나 입력칸에서 Enter를 치면 실행된다
 contactForm.addEventListener('submit', (event) => {
-  // 폼의 기본 동작은 "페이지를 새로 고치며 서버로 전송"이다.
+  // 폼의 기본 동작은 "입력값을 들고 새 페이지로 이동"이다.
   // preventDefault로 그 기본 동작을 막아야 페이지가 그대로 있고 JS가 결과를 보여 줄 수 있다.
   event.preventDefault();
 
-  let isFormValid = true;
-
+  // 모든 칸을 검사해 상태를 채운다
   formFields.forEach((field) => {
-    const message = validateField(field);
-    showFieldError(field, message);
-    if (message) {
-      isFormValid = false;
-    }
+    formErrors[field.id] = validateField(field);
   });
 
-  if (!isFormValid) {
-    formSuccess.textContent = '';
-    contactForm.querySelector('.invalid').focus();   // 첫 번째 잘못된 칸으로 커서를 옮긴다
-    return;
-  }
+  // Object.values: 객체의 값만 모은 배열. every: 모든 항목이 조건을 만족하면 true
+  const isFormValid = Object.values(formErrors).every((message) => message === '');
+  isFormSent = isFormValid;
 
-  // 실제 전송 서버는 없으므로(보너스 항목), 검사를 통과했다는 안내만 보여 준다
-  formSuccess.textContent = '메시지가 확인되었습니다. 감사합니다! (데모라 실제로 전송되지는 않습니다)';
-  contactForm.reset();   // 입력칸 비우기
+  renderFormErrors();
+
+  if (isFormValid) {
+    contactForm.reset();   // 입력칸 비우기 (실제 전송 서버는 없다. 보너스 항목)
+  } else {
+    contactForm.querySelector('.invalid').focus();   // 첫 번째 잘못된 칸으로 커서를 옮긴다
+  }
 });
