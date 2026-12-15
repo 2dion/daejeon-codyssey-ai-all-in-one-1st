@@ -7,6 +7,7 @@
 | 과정 | 내용 | 미션 | 바로가기 |
 | --- | --- | --- | --- |
 | 입학 연수 · Pre-course | 개발 환경 구성, Python 첫 프로그램, AI 연산(MAC) 구현, 팀 AI 서비스 기획 | 4개 | [Pre-course 안내](pre-course/README.md) |
+| AI/SW 도구학습 · Basic | 순수 HTML·CSS·JS 반응형 웹, DOM·이벤트, GitHub API 연동 | 1개 | [Basic 안내](basic/README.md) |
 
 ## 등록된 미션
 
@@ -16,6 +17,7 @@
 | E1-2 · 컴퓨터에게 명령 내리는 말(파이썬) 처음 배우기 | Python 클래스, JSON 저장·복구, 입력 예외 처리, unittest, Git 워크플로 | [미션 README](pre-course/E1-2/README.md) |
 | E1-3 · AI가 계산하는 방식을 흉내 내는 작은 계산기 만들기 | MAC 연산, 패턴 판정, 부동소수점 비교, 시간 복잡도 O(N²) | [미션 README](pre-course/E1-3/README.md) |
 | E2-1 · 입학 연수 Term Project: 7개 도메인 아이디어톤 (팀) | AI Mobility 문제 정의, AI 서비스 기획서·발표 자료: 공유 킥보드 불법주차·2인 탑승 판별 서비스 "킥가드" | [미션 README](pre-course/E2-1/README.md) |
+| BASIC 1-1 · 나를 소개하는 웹페이지 처음부터 만들기 | 시맨틱 HTML, CSS 변수·Flexbox·Grid·반응형, DOM·이벤트, fetch·async/await, 이벤트 → 상태 → 렌더링 | [미션 README](basic/1-1/README.md) · [배포 사이트](https://2dion.github.io/daejeon-codyssey-ai-all-in-one-1st/basic/1-1/) |
 
 ## 저장소 구조
 
@@ -23,31 +25,39 @@
 .
 ├── README.md
 ├── .gitignore
-└── pre-course/
+├── .nojekyll          # GitHub Pages가 파일을 가공 없이 그대로 배포하도록
+├── pre-course/
+│   ├── README.md
+│   ├── E1-1/          # Docker·Git 개발 환경
+│   │   ├── README.md
+│   │   ├── Dockerfile
+│   │   ├── site/
+│   │   ├── practice/
+│   │   ├── evidence/
+│   │   └── screenshots/
+│   ├── E1-2/          # Python 콘솔 퀴즈 게임
+│   │   ├── README.md
+│   │   ├── main.py, quiz_game.py, quiz.py, state_io.py, ...
+│   │   ├── state.json
+│   │   ├── tests/
+│   │   ├── tools/
+│   │   └── docs/      # 요구사항 대응표, 실행 출력, 캡처
+│   ├── E1-3/          # Mini NPU 시뮬레이터
+│   │   ├── README.md
+│   │   ├── main.py
+│   │   ├── data.json
+│   │   ├── samples/
+│   │   └── evidence/
+│   └── E2-1/          # 킥가드 AI 서비스 기획 (팀)
+│       ├── README.md
+│       └── *.pdf      # 주제 기획안 · 기획안 · 발표 자료
+└── basic/
     ├── README.md
-    ├── E1-1/          # Docker·Git 개발 환경
-    │   ├── README.md
-    │   ├── Dockerfile
-    │   ├── site/
-    │   ├── practice/
-    │   ├── evidence/
-    │   └── screenshots/
-    ├── E1-2/          # Python 콘솔 퀴즈 게임
-    │   ├── README.md
-    │   ├── main.py, quiz_game.py, quiz.py, state_io.py, ...
-    │   ├── state.json
-    │   ├── tests/
-    │   ├── tools/
-    │   └── docs/      # 요구사항 대응표, 실행 출력, 캡처
-    ├── E1-3/          # Mini NPU 시뮬레이터
-    │   ├── README.md
-    │   ├── main.py
-    │   ├── data.json
-    │   ├── samples/
-    │   └── evidence/
-    └── E2-1/          # 킥가드 AI 서비스 기획 (팀)
+    └── 1-1/           # 반응형 포트폴리오 웹사이트 (GitHub Pages 배포)
         ├── README.md
-        └── *.pdf      # 주제 기획안 · 기획안 · 발표 자료
+        ├── index.html
+        ├── css/, js/, images/
+        └── screenshots/
 ```
 
 ## 확인 방법
@@ -62,6 +72,7 @@
 | E1-2 | [요구사항 대응표](pre-course/E1-2/docs/requirements.md), [테스트 출력](pre-course/E1-2/docs/evidence/tests.txt), [캡처](pre-course/E1-2/docs/screenshots) |
 | E1-3 | [main.py](pre-course/E1-3/main.py), [실행 로그](pre-course/E1-3/evidence/RUN_LOG.md) |
 | E2-1 | [요구사항 대응표](pre-course/E2-1/README.md#3-요구사항-대응표), [기획안·발표 자료](pre-course/E2-1) |
+| BASIC 1-1 | [배포 사이트](https://2dion.github.io/daejeon-codyssey-ai-all-in-one-1st/basic/1-1/), [요구사항 대응표](basic/1-1/README.md#2-기능-요구-사항-대응표), [main.js](basic/1-1/js/main.js) |
 
 ## 기록 원칙
 
