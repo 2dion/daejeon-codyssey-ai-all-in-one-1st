@@ -22,21 +22,25 @@
   /* 색 */
   --color-bg: #f2f2f2;        /* 페이지 바탕: 완전한 흰색 대신 옅은 회색 */
   --color-bg-soft: #e6e6e6;   /* 바탕보다 한 단계 진한 회색 (스크롤 후 헤더, 푸터, 태그) */
-  --color-text: #1f2937;
-  --color-text-muted: #6b7280;
+  --color-text: #111111;      /* 거의 검정: 글자를 또렷하게 */
+  --color-text-muted: #4b5563;
   --color-primary: #2563eb;
   --color-primary-hover: #1d4ed8;
   --color-border: #d4d4d4;   /* 회색 바탕에서도 보이도록 조금 진하게 */
   --color-card: #ffffff;
+  --color-line: #111111;      /* 굵은 테두리·그림자 색. 볼드한 느낌의 핵심 */
   --color-error: #dc2626;
   --color-success: #16a34a;
-  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.08);
+  /* 흐린 그림자 대신 번지지 않는 단색 그림자: 오른쪽 아래로 밀어 둔 검은 판 */
+  --shadow-bold: 6px 6px 0 var(--color-line);
+  --shadow-bold-sm: 4px 4px 0 var(--color-line);
+  --border-bold: 2px solid var(--color-line);
 
   /* 글꼴 */
   --font-base: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --font-size-base: 1rem;      /* 16px */
-  --font-size-h1: 2rem;
-  --font-size-h2: 1.6rem;
+  --font-size-h1: 2.6rem;
+  --font-size-h2: 1.8rem;
 
   /* 간격 */
   --space-xs: 0.25rem;
@@ -64,7 +68,7 @@
   --color-primary-hover: #93c5fd;
   --color-border: #374151;
   --color-card: #1f2937;
-  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --color-line: #e5e7eb;      /* 어두운 바탕에서는 밝은 선이 굵은 테두리 역할 */
 }
 
 
@@ -128,18 +132,31 @@ main > section {
 
 h2 {
   font-size: var(--font-size-h2);
+  font-weight: 800;
+  letter-spacing: -0.02em;
   margin: 0 0 var(--space-lg);
   text-align: center;
+}
+
+/* 제목 아래 두꺼운 막대: 글자 대신 모양으로 "여기가 제목"이라고 강조한다 */
+h2::after {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 6px;
+  margin: var(--space-sm) auto 0;
+  background-color: var(--color-primary);
 }
 
 /* 버튼: a 태그와 button 태그가 같은 모양이 되도록 */
 .btn {
   display: inline-block;
   padding: var(--space-sm) var(--space-lg);
-  border: 2px solid var(--color-primary);
+  border: var(--border-bold);
   border-radius: var(--radius);
   font: inherit;
-  font-weight: 600;
+  font-weight: 700;
+  box-shadow: var(--shadow-bold-sm);
   text-decoration: none;
   cursor: pointer;
   /* transition: 아래 :hover로 색이 바뀔 때 0.2초에 걸쳐 부드럽게 바뀐다 */
@@ -153,12 +170,11 @@ h2 {
 
 .btn-primary:hover {
   background-color: var(--color-primary-hover);
-  border-color: var(--color-primary-hover);
 }
 
 .btn-outline {
-  background-color: transparent;
-  color: var(--color-primary);
+  background-color: var(--color-card);
+  color: var(--color-text);
 }
 
 .btn-outline:hover {
@@ -183,19 +199,19 @@ h2 {
   height: var(--header-height);
   padding: 0 var(--space-md);
   background-color: var(--color-bg);
-  border-bottom: 1px solid var(--color-border);
-  transition: background-color var(--transition), box-shadow var(--transition);
+  border-bottom: var(--border-bold);
+  transition: background-color var(--transition);
 }
 
-/* JS가 60px 넘게 스크롤했을 때 scrolled 클래스를 붙인다 → 배경색이 바뀌고 그림자가 생긴다 */
+/* JS가 60px 넘게 스크롤했을 때 scrolled 클래스를 붙인다 → 배경색이 한 단계 진해진다 */
 .site-header.scrolled {
   background-color: var(--color-bg-soft);
-  box-shadow: var(--shadow-card);
 }
 
 .logo {
-  font-size: 1.3rem;
-  font-weight: 700;
+  font-size: 1.5rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
   color: var(--color-text);
   text-decoration: none;
   margin-right: auto;   /* 로고 오른쪽 공간을 모두 차지해서 나머지를 오른쪽 끝으로 민다 */
@@ -209,7 +225,7 @@ h2 {
 .nav-menu a {
   color: var(--color-text);
   text-decoration: none;
-  font-weight: 500;
+  font-weight: 700;
   transition: color var(--transition);
 }
 
@@ -220,9 +236,9 @@ h2 {
 .theme-toggle {
   width: 40px;
   height: 40px;
-  border: 1px solid var(--color-border);
+  border: var(--border-bold);
   border-radius: var(--radius);
-  background-color: var(--color-bg-soft);
+  background-color: var(--color-card);
   font-size: 1.1rem;
   cursor: pointer;
   transition: border-color var(--transition);
@@ -277,8 +293,7 @@ h2 {
     left: 0;
     right: 0;
     background-color: var(--color-bg);
-    border-bottom: 1px solid var(--color-border);
-    box-shadow: var(--shadow-card);
+    border-bottom: var(--border-bold);
   }
 
   .site-nav.active .nav-menu a {
@@ -298,6 +313,9 @@ main > .hero {
 
 .hero h1 {
   font-size: var(--font-size-h1);
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
   margin: 0 0 var(--space-md);
 }
 
@@ -306,6 +324,7 @@ main > .hero {
 }
 
 .hero-text {
+  font-size: 1.15rem;
   color: var(--color-text-muted);
   margin: 0 0 var(--space-lg);
 }
@@ -344,15 +363,16 @@ main > .hero {
 
 .skill-list li {
   padding: var(--space-xs) var(--space-md);
-  border: 1px solid var(--color-border);
+  border: var(--border-bold);
   border-radius: var(--radius);
-  background-color: var(--color-bg-soft);
+  background-color: var(--color-card);
+  font-weight: 700;
 }
 
 
 /* ---------- 4-5. projects ---------- */
 
-/* 언어 필터 버튼: 알약 모양, 선택된 것(active)만 채운다 */
+/* 언어 필터 버튼: 사각형, 선택된 것(active)만 채운다 */
 .project-filters {
   display: flex;
   flex-wrap: wrap;
@@ -363,22 +383,22 @@ main > .hero {
 
 .filter-btn {
   padding: var(--space-xs) var(--space-md);
-  border: 1px solid var(--color-border);
+  border: var(--border-bold);
   border-radius: var(--radius);
-  background-color: var(--color-bg-soft);
+  background-color: var(--color-card);
   color: var(--color-text);
   font: inherit;
+  font-weight: 700;
   cursor: pointer;
   transition: background-color var(--transition), color var(--transition), border-color var(--transition);
 }
 
 .filter-btn:hover {
-  border-color: var(--color-primary);
+  color: var(--color-primary);
 }
 
 .filter-btn.active {
   background-color: var(--color-primary);
-  border-color: var(--color-primary);
   color: #ffffff;
 }
 
@@ -435,20 +455,22 @@ main > .hero {
   display: flex;
   flex-direction: column;
   padding: var(--space-lg);
-  border: 1px solid var(--color-border);
+  border: var(--border-bold);
   border-radius: var(--radius);
   background-color: var(--color-card);
-  box-shadow: var(--shadow-card);
-  transition: border-color var(--transition);
+  box-shadow: var(--shadow-bold);
+  transition: border-color var(--transition), box-shadow var(--transition);
 }
 
-/* hover: 카드가 움직이지 않고 테두리 색만 바뀐다 */
+/* hover: 카드가 움직이지 않고 테두리와 단색 그림자의 색만 파랗게 바뀐다 */
 .project-card:hover {
   border-color: var(--color-primary);
+  box-shadow: 6px 6px 0 var(--color-primary);
 }
 
 .project-card h3 {
   margin: 0 0 var(--space-sm);
+  font-weight: 800;
 }
 
 .project-card p {
@@ -480,18 +502,18 @@ main > .hero {
 }
 
 .form-field label {
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .form-field input,
 .form-field textarea {
   padding: var(--space-sm) var(--space-md);
-  border: 1px solid var(--color-border);
+  border: var(--border-bold);
   border-radius: var(--radius);
-  background-color: var(--color-bg);
+  background-color: var(--color-card);
   color: var(--color-text);
   font: inherit;
-  transition: border-color var(--transition);
+  transition: border-color var(--transition), box-shadow var(--transition);
 }
 
 .form-field textarea {
@@ -503,6 +525,7 @@ main > .hero {
 .form-field textarea:focus {
   outline: none;
   border-color: var(--color-primary);
+  box-shadow: var(--shadow-bold-sm);   /* 지금 입력 중인 칸이 한눈에 보이게 */
 }
 
 /* JS가 검사에 실패한 칸에 invalid 클래스를 붙이면 테두리가 빨개진다 */
@@ -533,7 +556,7 @@ main > .hero {
   align-items: center;
   gap: var(--space-sm);
   padding: var(--space-lg) var(--space-md);
-  border-top: 1px solid var(--color-border);
+  border-top: var(--border-bold);
   background-color: var(--color-bg-soft);
   color: var(--color-text-muted);
 }
@@ -558,13 +581,13 @@ main > .hero {
   bottom: var(--space-md);
   width: 44px;
   height: 44px;
-  border: none;
+  border: var(--border-bold);
   border-radius: var(--radius);
   background-color: var(--color-primary);
   color: #ffffff;
   font-size: 1.2rem;
   cursor: pointer;
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-bold-sm);
   opacity: 0;
   visibility: hidden;
   transition: opacity var(--transition), visibility var(--transition);
@@ -598,8 +621,8 @@ main > .hero {
    About은 사진 왼쪽, 글 오른쪽으로 바꾼다. */
 @media (min-width: 768px) {
   :root {
-    --font-size-h1: 2.6rem;
-    --font-size-h2: 1.9rem;
+    --font-size-h1: 3.6rem;
+    --font-size-h2: 2.2rem;
   }
 
   .site-header {
@@ -629,15 +652,15 @@ main > .hero {
 /* 데스크톱(1024px 이상): 글자와 여백을 한 번 더 키운다 */
 @media (min-width: 1024px) {
   :root {
-    --font-size-h1: 3.2rem;
-    --font-size-h2: 2.2rem;
+    --font-size-h1: 4.5rem;
+    --font-size-h2: 2.6rem;
   }
 
   .contact-form {
     padding: var(--space-lg);
-    border: 1px solid var(--color-border);
+    border: var(--border-bold);
     border-radius: var(--radius);
     background-color: var(--color-card);
-    box-shadow: var(--shadow-card);
+    box-shadow: var(--shadow-bold);
   }
 }
