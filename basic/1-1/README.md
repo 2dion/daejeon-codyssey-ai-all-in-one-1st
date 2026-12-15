@@ -38,7 +38,7 @@ basic/1-1/
 
 ## 2. 사전 질문으로 정리한 개념
 
-미션을 시작하기 전에 적어 둔 질문과, 되도록 공식 문서를 근거로 정리한 답이다. 질문을 누르면 펼쳐진다. 각 답 끝의 **이 사이트에서는**이 실제 코드와 이어지는 부분이다.
+미션을 시작하기 전에 적어 둔 질문과, 되도록 공식 문서를 근거로 정리한 답이다. 질문을 누르면 펼쳐진다. 비유 그림은 자동으로 반복 재생된다(OS의 "동작 줄이기" 설정이 켜져 있으면 멈춘 채로 보인다). 각 답 끝의 **이 사이트에서는**이 실제 코드와 이어지는 부분이다.
 
 <details>
 <summary><b>Q1. 웹 동작 흐름: 이벤트, DOM, 렌더링</b></summary>
@@ -145,6 +145,9 @@ API는 **프로그램끼리 쓰는 약속된 창구**다. <br>MDN 용어집 정�
 | 비유 | 물: 그릇 모양대로 채워짐 | 옷 사이즈: S, M, L 중 하나 |
 | 기술 | `%`, `fr`, `minmax()`, `clamp()`, 미디어 쿼리 | 브레이크포인트별 고정 폭, 또는 서버가 기기를 판별해 다른 페이지 제공 |
 
+
+<p align="center"><img src="images/qa/responsive.svg" alt="반응형은 물처럼 폭만큼 차고, 적응형은 S·M·L 중 맞는 사이즈를 고른다" width="760"></p>
+
 실무에서는 둘을 섞는다. 이 미션도 Grid의 `auto-fit`·`minmax`(유동적)와 768px·1024px 브레이크포인트(구간 전환)를 함께 쓴다. 명세서의 "반응형"은 MDN의 Responsive design을 가리킨다.
 
 **이 사이트에서는** 둘을 섞는다. 카드 grid의 `auto-fit`·`minmax`는 유동적(반응형)이고, 768px·1024px 브레이크포인트에서 레이아웃이 바뀌는 것은 구간 전환이다.
@@ -161,6 +164,9 @@ API는 **프로그램끼리 쓰는 약속된 창구**다. <br>MDN 용어집 정�
 > - 다크 모드 구현하라고 명령만 내렸지, 어떤식으로 처리되는 걸까? css에서 토글 스위치처럼 구현되는 걸까? 그런데 다크모드를 구현하게 되면 프론트엔드 개발 소요가 커질 것 같은데, 이건 어떻게 해결할까?
 
 다크 모드는 **`<html>`의 속성 하나를 바꾸면 CSS 변수 값이 통째로 바뀌는 구조**다. 토글 스위치는 그 속성을 바꾸는 버튼(UI)일 뿐이다.
+
+
+<p align="center"><img src="images/qa/darkflow.svg" alt="다크 모드 전환 흐름: 버튼 클릭 → html 속성 변경 → CSS 규칙 적용 → 변수 교체 → 다시 그리기" width="760"></p>
 
 ```css
 :root {                       /* 기본(라이트) */
@@ -224,6 +230,9 @@ mq.addEventListener('change', (e) => ...);        // OS 설정이 바뀌는 순�
 /* → 색을 쓰는 곳이 몇 개든 다크용 규칙은 변수 세트 하나 */
 ```
 
+
+<p align="center"><img src="images/qa/tokens.svg" alt="색을 직접 쓰면 다크용 규칙을 N군데 고치고, 변수로 모으면 한 곳만 고친다" width="760"></p>
+
 처음부터 변수로만 색을 쓰면 다크 모드 추가 비용은 "변수 세트 하나"로 줄어든다. 명세서가 "CSS 변수(:root)로 색상 정의"를 요구하는 이유다. 최신 CSS의 `light-dark(#fff, #121212)`는 한 줄로 두 값을 지정한다. 이미지는 `<picture>`에 `media="(prefers-color-scheme: dark)"`로 바꾼다.
 
 **이 사이트에서는** 색이 모두 `style.css` 1절의 `:root` 변수로만 쓰이고, `[data-theme="dark"]`에서 값만 바꾼다. `main.js` 1절의 `renderTheme`가 `<html>`에 `data-theme`를 붙였다 뗐다 한다.
@@ -247,6 +256,9 @@ mq.addEventListener('change', (e) => ...);        // OS 설정이 바뀌는 순�
 | 스크롤 연동 | 스크롤 위치에 비례해 진행 (진행 막대, 패럴랙스) | CSS Scroll-driven animations (`animation-timeline: scroll()`/`view()`) |
 | 부드러운 스크롤 | 앵커 이동을 애니메이션으로 | CSS `scroll-behavior: smooth` |
 | 고정·스냅 | 헤더 고정, 섹션 단위로 멈춤 | `position: sticky`, `scroll-snap-type` |
+
+
+<p align="center"><img src="images/qa/scroll.svg" alt="스크롤 트리거·스크롤 연동·부드러운 스크롤·고정과 스냅이 자동 스크롤에 각각 반응하는 모습" width="760"></p>
 
 명세서의 "threshold 0.2"는 Intersection Observer 옵션으로, **요소가 20% 보이면 콜백을 실행**하라는 뜻이다.
 
@@ -522,6 +534,9 @@ const loadRepos = async () => {
 
 Promise는 **"지금은 없지만 나중에 생길 값"을 담는 객체**다. MDN 정의: _"Promise는 비동기 작업이 최종적으로 완료 또는 실패했는지와 그 결과 값을 나타내는 객체."_ 카페의 진동벨과 비슷하다. 주문하면 커피 대신 벨을 먼저 받고, 벨이 울리면 커피(결과)를 받거나 품절(실패) 안내를 듣는다.
 
+
+<p align="center"><img src="images/qa/promise.svg" alt="Promise는 카페 진동벨: 주문(fetch) → 벨(pending) → 커피(fulfilled) 또는 품절(rejected)" width="760"></p>
+
 | 상태 | 뜻 |
 | --- | --- |
 | pending (대기) | 아직 결과가 없음. `fetch(url)`를 부른 직후 |
@@ -603,6 +618,9 @@ React 문서의 [Reacting to Input with State](https://react.dev/learn/reacting-
 그렇지 않다. 넓게 보면 상태는 프로그램이 기억하고 있다가 시간이 지나며 바뀌는 값 전부다. 서버의 세션이나 캐시처럼 화면이 없는 곳에도 상태가 있다. Q13에서 다루는 것은 그중 화면을 정하는 **UI 상태**다. React도 화면에 영향을 주지 않는 값은 state가 아니라 `useRef`에 두라고 안내한다.
 
 #### 비유: 엘리베이터
+
+
+<p align="center"><img src="images/qa/elevator.svg" alt="엘리베이터: 버튼(이벤트) → 층 기억(상태) → 표시판(렌더링)" width="760"></p>
 
 | 값 | 상태인가 |
 | --- | --- |

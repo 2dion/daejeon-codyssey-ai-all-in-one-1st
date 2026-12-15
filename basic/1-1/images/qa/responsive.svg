@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 308" width="760" height="308" role="img" aria-label="반응형과 적응형" font-size="13" font-family='"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif'>
+<style>
+.fb{transform-box:fill-box}
+
+@keyframes cupw{0%,12%{transform:scaleX(1)}30%,45%{transform:scaleX(2)}63%,80%{transform:scaleX(3.08)}96%,100%{transform:scaleX(1)}}
+@keyframes cupl{0%,12%{transform:translateX(0)}30%,45%{transform:translateX(100px)}63%,80%{transform:translateX(208px)}96%,100%{transform:translateX(0)}}
+@keyframes wat{0%,12%{transform:scale(1,1)}30%,45%{transform:scale(2.02,.5)}63%,80%{transform:scale(3.12,.325)}96%,100%{transform:scale(1,1)}}
+.wat{transform-box:fill-box;transform-origin:left bottom;animation:wat 7.5s ease-in-out infinite}.cupr{animation:cupl 7.5s ease-in-out infinite}.cupb{transform-box:fill-box;transform-origin:left center;animation:cupw 7.5s ease-in-out infinite}
+@keyframes s0{0%,12%{fill-opacity:.35;stroke:#2563eb}20%,90%{fill-opacity:0;stroke:#6b7280}96%,100%{fill-opacity:.35;stroke:#2563eb}}
+@keyframes s1{0%,22%{fill-opacity:0;stroke:#6b7280}30%,45%{fill-opacity:.35;stroke:#2563eb}52%,100%{fill-opacity:0;stroke:#6b7280}}
+@keyframes s2{0%,55%{fill-opacity:0;stroke:#6b7280}63%,80%{fill-opacity:.35;stroke:#2563eb}88%,100%{fill-opacity:0;stroke:#6b7280}}
+.s0{animation:s0 7.5s infinite}.s1{animation:s1 7.5s infinite}.s2{animation:s2 7.5s infinite}
+@keyframes t0{0%,12%{opacity:1}20%,90%{opacity:.3}96%,100%{opacity:1}}@keyframes t1{0%,22%{opacity:.3}30%,45%{opacity:1}52%,100%{opacity:.3}}@keyframes t2{0%,55%{opacity:.3}63%,80%{opacity:1}88%,100%{opacity:.3}}
+.t0{animation:t0 7.5s infinite}.t1{animation:t1 7.5s infinite}.t2{animation:t2 7.5s infinite}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<rect width="760" height="308" fill="#ffffff"/>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker></defs>
+<text x="24" y="32" font-size="15" font-weight="600" fill="#111111">반응형은 물처럼 폭만큼 차고, 적응형은 맞는 사이즈를 고른다</text>
+<g><rect x="24" y="56" width="340" height="236" rx="8" fill="none" stroke="#c8c8c8" stroke-width="1.25"/><text x="40" y="84" font-size="15" font-weight="600" fill="#111111">Responsive (반응형)</text><text x="40" y="106" font-size="11.5" fill="#4b5563">respond(응답하다): 폭이 바뀌면 바로 따라감</text><text x="40" y="122" font-size="11.5" fill="#4b5563">비유: 물은 그릇 모양대로 채워짐</text>
+<rect class="wat" x="41" y="248" width="98" height="30" fill="#2563eb" fill-opacity="0.3"/>
+<path d="M40 190V279H41" fill="none" stroke="#6b7280" stroke-width="2"/><rect class="cupb" x="40" y="277" width="100" height="2" fill="#6b7280"/><g class="cupr"><path d="M140 190V279" fill="none" stroke="#6b7280" stroke-width="2"/></g>
+<text x="40" y="146" font-size="11.5" fill="#111111">화면 폭이 넓어지면 물(내용)이 따라 퍼진다</text></g>
+<g><rect x="396" y="56" width="340" height="236" rx="8" fill="none" stroke="#c8c8c8" stroke-width="1.25"/><text x="412" y="84" font-size="15" font-weight="600" fill="#111111">Adaptive (적응형)</text><text x="412" y="106" font-size="11.5" fill="#4b5563">adapter(어댑터): 정해진 규격 중 하나를 끼움</text><text x="412" y="122" font-size="11.5" fill="#4b5563">비유: 옷 사이즈 S, M, L 중 하나</text>
+<path class="s0" d="M-0.5 -0.35L-0.2 -0.5Q0 -0.38 0.2 -0.5L0.5 -0.35L0.4 -0.12L0.3 -0.18L0.3 0.5L-0.3 0.5L-0.3 -0.18L-0.4 -0.12Z" transform="translate(450 200) scale(40)" fill="#2563eb" fill-opacity="0" stroke="#6b7280" stroke-width="1.5" vector-effect="non-scaling-stroke"/><path class="s1" d="M-0.5 -0.35L-0.2 -0.5Q0 -0.38 0.2 -0.5L0.5 -0.35L0.4 -0.12L0.3 -0.18L0.3 0.5L-0.3 0.5L-0.3 -0.18L-0.4 -0.12Z" transform="translate(520 194) scale(52)" fill="#2563eb" fill-opacity="0" stroke="#6b7280" stroke-width="1.5" vector-effect="non-scaling-stroke"/><path class="s2" d="M-0.5 -0.35L-0.2 -0.5Q0 -0.38 0.2 -0.5L0.5 -0.35L0.4 -0.12L0.3 -0.18L0.3 0.5L-0.3 0.5L-0.3 -0.18L-0.4 -0.12Z" transform="translate(596 188) scale(64)" fill="#2563eb" fill-opacity="0" stroke="#6b7280" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+<text x="450" y="272" font-weight="600" text-anchor="middle" fill="#111111" class="t0">S</text><text x="520" y="272" font-weight="600" text-anchor="middle" fill="#111111" class="t1">M</text><text x="596" y="272" font-weight="600" text-anchor="middle" fill="#111111" class="t2">L</text>
+<text x="650" y="200" font-size="11.5" fill="#111111" class="t0">좁은 폭 → S</text><text x="650" y="220" font-size="11.5" fill="#111111" class="t1">중간 폭 → M</text><text x="650" y="240" font-size="11.5" fill="#111111" class="t2">넓은 폭 → L</text>
+<text x="412" y="146" font-size="11.5" fill="#111111">폭이 바뀌면 준비해 둔 사이즈로 갈아입는다</text></g>
+</svg>
