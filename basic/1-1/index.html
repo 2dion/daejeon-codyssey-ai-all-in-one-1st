@@ -80,30 +80,13 @@
     <!-- Projects: GitHub API로 받은 저장소를 카드(article)로 채울 자리 -->
     <section id="projects" class="projects">
       <h2>Projects</h2>
+      <!-- 언어 필터 버튼이 들어갈 곳. JS가 저장소 데이터를 보고 버튼을 만든다 -->
+      <div class="project-filters" aria-label="언어별 필터"></div>
       <!-- 로딩, 에러, 빈 상태 안내 문구가 들어갈 곳 -->
       <p class="projects-status" aria-live="polite"></p>
-      <div class="project-grid">
-        <!-- article: 따로 떼어 내도 의미가 통하는 독립 콘텐츠. 카드 하나 = 저장소 하나
-             지금은 Grid 모양 확인용 예시 카드 세 개. API 단계에서 JS가 진짜 카드로 바꾼다 -->
-        <article class="project-card">
-          <h3>예시 프로젝트 1</h3>
-          <p>GitHub 저장소 설명이 여기에 들어갑니다.</p>
-          <p class="project-meta">JavaScript · ★ 0</p>
-          <a href="https://github.com/" target="_blank" rel="noopener">저장소 보기</a>
-        </article>
-        <article class="project-card">
-          <h3>예시 프로젝트 2</h3>
-          <p>설명이 더 긴 카드입니다. 설명 길이가 달라도 카드 높이와 아래쪽 정보 위치가 맞춰지는지 확인합니다.</p>
-          <p class="project-meta">Python · ★ 3</p>
-          <a href="https://github.com/" target="_blank" rel="noopener">저장소 보기</a>
-        </article>
-        <article class="project-card">
-          <h3>예시 프로젝트 3</h3>
-          <p>세 번째 예시 카드입니다.</p>
-          <p class="project-meta">HTML · ★ 1</p>
-          <a href="https://github.com/" target="_blank" rel="noopener">저장소 보기</a>
-        </article>
-      </div>
+      <!-- 카드(article)가 들어갈 곳. 카드 하나 = 저장소 하나.
+           HTML에 직접 쓰지 않고, JS가 저장소 배열을 map으로 카드 HTML로 바꿔 채운다 -->
+      <div class="project-grid"></div>
     </section>
 
     <!-- Contact: 문의 폼 -->

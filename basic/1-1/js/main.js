@@ -14,7 +14,8 @@
 //   3. 부드러운 스크롤    click + preventDefault + scrollIntoView
 //   4. 스크롤 반응        scroll (헤더 60px, 맨 위로 버튼 300px)
 //   5. 스크롤 애니메이션  Intersection Observer (threshold 0.2)
-//   6. 문의 폼            submit + input
+//   6. 프로젝트 카드      배열 + map / filter / forEach, 템플릿 리터럴, 구조분해
+//   7. 문의 폼            submit + input
 // =========================================================
 
 
@@ -128,7 +129,96 @@ revealTargets.forEach((section) => {
 });
 
 
-// ---------- 6. 문의 폼 ----------
+// ---------- 6. 프로젝트 카드 ----------
+
+const projectGrid = document.querySelector('.project-grid');
+const projectFilters = document.querySelector('.project-filters');
+
+// 예시 데이터: GitHub API가 돌려주는 저장소 정보와 같은 모양(같은 키 이름)으로 만들었다.
+// 6단계에서 이 배열 대신 진짜 API 응답을 넣으면, 아래 코드는 그대로 동작한다.
+const sampleRepos = [
+  { name: 'portfolio', description: '순수 HTML·CSS·JS로 만든 반응형 포트폴리오', language: 'JavaScript', stargazers_count: 2, html_url: 'https://github.com/', fork: false },
+  { name: 'quiz-game', description: 'JSON에 상태를 저장하는 Python 콘솔 퀴즈 게임', language: 'Python', stargazers_count: 5, html_url: 'https://github.com/', fork: false },
+  { name: 'mini-npu', description: 'MAC 연산으로 패턴을 판정하는 작은 NPU 시뮬레이터', language: 'Python', stargazers_count: 3, html_url: 'https://github.com/', fork: false },
+  { name: 'dev-workspace', description: null, language: 'Dockerfile', stargazers_count: 0, html_url: 'https://github.com/', fork: false },
+  { name: 'someone-else-repo', description: '다른 사람 저장소를 복사(fork)해 온 것', language: 'JavaScript', stargazers_count: 0, html_url: 'https://github.com/', fork: true },
+];
+
+// 저장소 설명처럼 바깥에서 온 글자를 HTML에 넣을 때, < > 같은 기호가 태그로 해석되지 않게 바꿔 준다
+const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (char) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+})[char]);
+
+// 언어가 비어 있는(null) 저장소는 '기타'로 묶는다
+const getLanguage = ({ language }) => language || '기타';
+
+// 저장소 객체 하나 → 카드 HTML 문자열 하나
+// 매개변수 자리의 { ... }가 구조분해 할당: repo.name, repo.description ... 을 한 번에 꺼내 변수로 만든다.
+// stargazers_count: stars 는 "stargazers_count 값을 꺼내서 stars라는 짧은 이름으로 쓰겠다"는 뜻
+const createProjectCard = ({ name, description, language, stargazers_count: stars, html_url: url }) => `
+  <article class="project-card">
+    <h3>${escapeHtml(name)}</h3>
+    <p>${escapeHtml(description || '설명이 없습니다.')}</p>
+    <p class="project-meta">${escapeHtml(language || '기타')} · ★ ${stars}</p>
+    <a href="${escapeHtml(url)}" target="_blank" rel="noopener">저장소 보기</a>
+  </article>
+`;
+// ↑ 백틱(`)으로 감싼 문자열이 템플릿 리터럴: 여러 줄을 그대로 쓰고, ${ } 안에 변수를 끼워 넣는다
+
+let allRepos = [];               // 화면에 보여 줄 수 있는 저장소 전체
+let currentLanguage = '전체';    // 지금 선택된 언어 필터
+
+// 카드 목록 그리기
+const renderProjects = () => {
+  // filter: 조건이 true인 항목만 남긴 "새 배열"을 만든다
+  const visibleRepos = currentLanguage === '전체'
+    ? allRepos
+    : allRepos.filter((repo) => getLanguage(repo) === currentLanguage);
+
+  // map: 배열의 항목 하나하나를 다른 값으로 바꾼 "새 배열"을 만든다 (저장소 → 카드 HTML)
+  // join(''): 카드 HTML 배열을 문자열 하나로 이어 붙인다
+  projectGrid.innerHTML = visibleRepos.map(createProjectCard).join('');
+};
+
+// 언어 필터 버튼 그리기
+const renderFilters = () => {
+  const languages = allRepos.map(getLanguage);           // ['JavaScript', 'Python', 'Python', ...]
+  const filterNames = ['전체', ...new Set(languages)];   // Set으로 중복 제거, ...로 배열에 펼쳐 넣기
+
+  projectFilters.innerHTML = filterNames.map((lang) => `
+    <button type="button" class="filter-btn" data-language="${escapeHtml(lang)}">${escapeHtml(lang)}</button>
+  `).join('');
+
+  const filterButtons = projectFilters.querySelectorAll('.filter-btn');
+
+  // 선택된 버튼에만 active를 붙인다
+  const updateActiveButton = () => {
+    filterButtons.forEach((button) => {
+      const isActive = button.dataset.language === currentLanguage;
+      button.classList.toggle('active', isActive);
+      button.setAttribute('aria-pressed', String(isActive));
+    });
+  };
+
+  // forEach: 배열(목록)의 항목마다 같은 일을 한다. 값을 돌려주지 않는다(map과의 차이)
+  filterButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      currentLanguage = button.dataset.language;   // 이벤트 → 상태 변경
+      updateActiveButton();                         // → 화면 업데이트
+      renderProjects();
+    });
+  });
+
+  updateActiveButton();
+};
+
+// 시작: 포크(남의 저장소를 복사해 온 것)는 빼고 내 저장소만 남긴 뒤 그린다
+allRepos = sampleRepos.filter(({ fork }) => !fork);
+renderFilters();
+renderProjects();
+
+
+// ---------- 7. 문의 폼 ----------
 
 // 1. 찾기
 // querySelector: CSS 선택자에 맞는 "첫 번째" 요소 하나를 돌려준다
