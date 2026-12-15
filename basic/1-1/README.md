@@ -13,6 +13,7 @@
 | 섹션 | Header(로고·메뉴·다크 모드) · Hero · About · Skills · Projects · Contact · Footer |
 | 사용 기술 | HTML5 시맨틱 태그, CSS(변수·Flexbox·Grid·미디어 쿼리), JavaScript ES6+(fetch·async/await, 배열 메서드) |
 | 외부 라이브러리 | 없음 (React·jQuery·Bootstrap·Tailwind 등 사용하지 않음) |
+| 글꼴 | Google Fonts의 Space Grotesk(제목·버튼), IBM Plex Sans KR(본문). 글꼴 파일만 받고, 못 받으면 시스템 글꼴로 대신한다 |
 | 외부 API | GitHub REST API `GET /users/2dion/repos` (인증 없이 호출) |
 | 확인 브라우저 | 최신 Chrome |
 
