@@ -48,7 +48,7 @@
 
   /* 기타 */
   --header-height: 64px;
-  --radius: 12px;
+  --radius: 0;          /* 카드·폼·입력칸·버튼 모서리. 0이면 직각 */
   --max-width: 1100px;
   --transition: 0.2s ease;
 }
@@ -326,6 +326,7 @@ main > .hero {
 
 /* 소개 글: 너무 길게 퍼지지 않도록 폭을 줄이고 가운데 정렬 */
 .about-text {
+  width: 100%;
   max-width: 640px;
   margin: 0 auto;
   text-align: center;
@@ -468,7 +469,8 @@ main > .hero {
 /* ---------- 4-6. contact ---------- */
 
 .contact-form {
-  max-width: 560px;
+  width: 100%;        /* 섹션이 flex라서 margin: auto만 있으면 내용 폭만큼 줄어든다. 폭을 꽉 채운 뒤 */
+  max-width: 560px;   /* 최대 560px까지만 넓어진다 */
   margin: 0 auto;
   display: flex;
   flex-direction: column;
