@@ -112,9 +112,25 @@ ul {
   list-style: none;
 }
 
-/* 고정 헤더에 가려지지 않도록, 앵커로 이동할 때 헤더 높이만큼 위를 비운다 */
+/* 섹션 스냅: 스크롤을 멈추면 가장 가까운 섹션의 시작에 딱 맞춰 선다.
+   mandatory = 섹션 사이 어중간한 위치에 멈추지 않는다.
+   섹션이 화면보다 길면(카드가 많을 때, 모바일 폼) 그 안에서는 자유롭게 스크롤된다. */
+html {
+  scroll-snap-type: y mandatory;
+}
+
+/* 고정 헤더에 가려지지 않도록, 앵커 이동·스냅 때 헤더 높이만큼 위를 비운다 */
 section {
   scroll-margin-top: var(--header-height);
+}
+
+main > section {
+  scroll-snap-align: start;
+}
+
+/* 푸터는 짧아서 화면 아래쪽 끝에 맞춘다 */
+.site-footer {
+  scroll-snap-align: end;
 }
 
 
