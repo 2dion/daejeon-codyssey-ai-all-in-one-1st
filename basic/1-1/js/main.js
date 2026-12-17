@@ -18,7 +18,8 @@
 //   ☰ 버튼 click, 메뉴 링크 click → isMenuOpen        → renderMenu
 //   페이지 열림, 다시 시도 click   → repoStatus        → renderRepoStatus
 //   기술 버튼 click                → selectedSkill     → renderSkill
-//   폼 submit, input               → formErrors        → renderFormErrors
+//   언어 필터 버튼 click           → currentLanguage   → renderProjects
+//   폼 submit, input               → formErrors, sendStatus → renderFormErrors
 //   시간(0.06초마다)               → typedLength       → renderTyping
 //
 // 목차
@@ -28,9 +29,9 @@
 //   4. 스크롤 반응        scroll (헤더 60px, 맨 위로 버튼 300px)
 //   5. 스크롤 애니메이션  Intersection Observer (threshold 0.2)
 //   6. 기술 설명          click + 객체에서 정의 꺼내기
-//   7. 프로젝트 카드      배열 + map, 템플릿 리터럴, 구조분해
+//   7. 프로젝트 카드      배열 + map / filter, 템플릿 리터럴, 구조분해, 언어 필터(보너스)
 //                         + fetch·async/await로 GitHub API 불러오기(로딩·성공·에러·빈 상태)
-//   8. 문의 폼            submit + input, filter로 잘못된 칸 세기
+//   8. 문의 폼            submit + input, filter로 잘못된 칸 세기, FormSubmit으로 실제 전송(보너스)
 //   9. 타이핑 효과        setInterval로 한 글자씩 (보너스)
 //   (보너스) 시스템 다크 모드 감지는 1절에 있다
 // =========================================================
@@ -275,6 +276,7 @@ skillButtons.forEach((button) => {
 const projectGrid = document.querySelector('.project-grid');
 
 const projectStatus = document.querySelector('.projects-status');
+const projectFilters = document.querySelector('.project-filters');
 
 // GitHub API 주소: 2dion의 공개 저장소 목록. 최근에 수정한 순서로, 한 번에 최대 100개
 const GITHUB_USER = '2dion';
@@ -299,13 +301,47 @@ const createProjectCard = ({ name, description, language, stargazers_count: star
 // title: 말줄임표로 잘린 설명은 마우스를 올리면 전체 글이 보인다
 // ↑ 백틱(`)으로 감싼 문자열이 템플릿 리터럴: 여러 줄을 그대로 쓰고, ${ } 안에 변수를 끼워 넣는다
 
-let allRepos = [];   // 받아 온 저장소 전체
+// 언어가 비어 있는(null) 저장소는 '기타'로 묶는다
+const getLanguage = ({ language }) => language || '기타';
+
+let allRepos = [];              // 받아 온 저장소 전체
+let currentLanguage = '전체';   // 상태: 지금 고른 언어 필터 (보너스)
 
 // 카드 목록 그리기
-// map: 배열의 항목 하나하나를 다른 값으로 바꾼 "새 배열"을 만든다 (저장소 → 카드 HTML)
-// join(''): 카드 HTML 배열을 문자열 하나로 이어 붙인다
 const renderProjects = () => {
-  projectGrid.innerHTML = allRepos.map(createProjectCard).join('');
+  // filter: 조건이 true인 항목만 남긴 "새 배열"을 만든다. 원본 allRepos는 그대로 둔다
+  const visibleRepos = currentLanguage === '전체'
+    ? allRepos
+    : allRepos.filter((repo) => getLanguage(repo) === currentLanguage);
+
+  // map: 배열의 항목 하나하나를 다른 값으로 바꾼 "새 배열"을 만든다 (저장소 → 카드 HTML)
+  // join(''): 카드 HTML 배열을 문자열 하나로 이어 붙인다
+  projectGrid.innerHTML = visibleRepos.map(createProjectCard).join('');
+
+  // 선택된 필터 버튼에만 active를 붙인다
+  projectFilters.querySelectorAll('.filter-btn').forEach((button) => {
+    const isActive = button.dataset.language === currentLanguage;
+    button.classList.toggle('active', isActive);
+    button.setAttribute('aria-pressed', String(isActive));
+  });
+};
+
+// 언어 필터 버튼 만들기: 받아 온 저장소의 언어 목록으로 버튼을 만든다
+const renderFilters = () => {
+  const languages = allRepos.map(getLanguage);           // ['JavaScript', 'Python', 'Python', ...]
+  const filterNames = ['전체', ...new Set(languages)];   // Set으로 중복 제거, ...로 배열에 펼쳐 넣기
+
+  projectFilters.innerHTML = filterNames.map((language) => `
+    <button type="button" class="filter-btn" data-language="${escapeHtml(language)}">${escapeHtml(language)}</button>
+  `).join('');
+
+  // 이벤트: 필터 버튼 click → 상태(currentLanguage) 변경 → 카드 다시 그리기
+  projectFilters.querySelectorAll('.filter-btn').forEach((button) => {
+    button.addEventListener('click', () => {
+      currentLanguage = button.dataset.language;
+      renderProjects();
+    });
+  });
 };
 
 // ----- API 불러오기와 상태별 화면 -----
@@ -336,8 +372,10 @@ const renderRepoStatus = () => {
     projectStatus.innerHTML = '';   // success: 안내 문구 없이 카드만 보인다
   }
 
-  // 성공했을 때만 카드를 그리고, 그 밖에는 카드 목록을 비운다
+  // 성공했을 때만 필터 버튼과 카드를 그리고, 그 밖에는 비운다
+  projectFilters.hidden = repoStatus !== 'success';
   if (repoStatus === 'success') {
+    renderFilters();
     renderProjects();
   } else {
     projectGrid.innerHTML = '';
@@ -366,6 +404,7 @@ const loadRepos = async () => {
 
     const repos = await response.json();   // 응답 본문(JSON 글자)을 JS 배열로 바꾼다
     allRepos = repos;
+    currentLanguage = '전체';   // 새로 불러오면 필터를 처음으로 되돌린다
     repoStatus = repos.length === 0 ? 'empty' : 'success';
   } catch (error) {
     console.error(error);   // 개발자 도구 Console에 원인을 남긴다
@@ -385,8 +424,15 @@ loadRepos();
 // querySelector: CSS 선택자에 맞는 "첫 번째" 요소 하나를 돌려준다
 const contactForm = document.querySelector('.contact-form');
 const formSuccess = document.querySelector('.form-success');
+const submitButton = contactForm.querySelector('button[type="submit"]');
 // querySelectorAll: 맞는 요소 "전부"를 목록(NodeList)으로 돌려준다
 const formFields = contactForm.querySelectorAll('input, textarea');
+
+// 실제 전송 (보너스): FormSubmit(formsubmit.co)은 가입 없이 받을 이메일 주소만으로 메일을 보내 준다.
+// 처음 한 번 보내면 그 주소로 확인 메일이 오고, 확인 버튼을 눌러야 그다음부터 메일이 도착한다.
+// 비워 두면 실제로 보내지 않고 검사만 한다(데모).
+const FORM_EMAIL = '';
+const FORM_ENDPOINT = `https://formsubmit.co/ajax/${FORM_EMAIL}`;
 
 // 이메일 형식 규칙: "글자@글자.글자" 모양이고 공백이 없어야 한다
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -406,9 +452,18 @@ const validateField = (field) => {
 
 // 상태: 칸마다 에러 문구. 빈 문자열('')이면 문제 없음
 const formErrors = { name: '', email: '', message: '' };
-let isFormSent = false;   // 검사를 통과해 "보냈다"는 안내를 보여 줄지
+// 상태: 전송 단계. 'idle'(아직) | 'sending'(보내는 중) | 'sent'(성공) | 'failed'(실패) | 'demo'(주소 없음, 검사만 통과)
+let sendStatus = 'idle';
 
-// 렌더링: formErrors와 isFormSent를 보고 에러 문구·빨간 테두리·성공 문구를 그린다
+const SEND_MESSAGES = {
+  idle: '',
+  sending: '보내는 중...',
+  sent: '메시지를 보냈습니다. 감사합니다!',
+  failed: '보내지 못했습니다. 잠시 후 다시 시도해 주세요.',
+  demo: '메시지가 확인되었습니다. 감사합니다! (데모라 실제로 전송되지는 않습니다)',
+};
+
+// 렌더링: formErrors와 sendStatus를 보고 에러 문구·빨간 테두리·전송 안내를 그린다
 const renderFormErrors = () => {
   formFields.forEach((field) => {
     const message = formErrors[field.id];
@@ -422,9 +477,9 @@ const renderFormErrors = () => {
     }
   });
 
-  formSuccess.textContent = isFormSent
-    ? '메시지가 확인되었습니다. 감사합니다! (데모라 실제로 전송되지는 않습니다)'
-    : '';
+  formSuccess.textContent = SEND_MESSAGES[sendStatus];
+  formSuccess.classList.toggle('failed', sendStatus === 'failed');
+  submitButton.disabled = sendStatus === 'sending';   // 보내는 동안 두 번 누르지 못하게
 };
 
 // 이벤트 (input): 글자를 한 자 칠 때마다 실행된다.
@@ -432,7 +487,7 @@ const renderFormErrors = () => {
 // (처음 입력하는 중에는 아직 다 안 쓴 것이므로 에러를 띄우지 않는다)
 formFields.forEach((field) => {
   field.addEventListener('input', () => {
-    isFormSent = false;
+    if (sendStatus !== 'sending') sendStatus = 'idle';
     if (formErrors[field.id]) {
       formErrors[field.id] = validateField(field);
     }
@@ -440,8 +495,30 @@ formFields.forEach((field) => {
   });
 });
 
+// FormSubmit에 폼 내용을 JSON으로 보낸다. 성공 여부만 돌려준다
+const sendForm = async () => {
+  const response = await fetch(FORM_ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    // Object.fromEntries(new FormData(form)): 입력칸 name → 값 객체 { name, email, message }
+    body: JSON.stringify({
+      ...Object.fromEntries(new FormData(contactForm)),
+      _subject: '포트폴리오 문의',   // 받는 메일 제목
+      _template: 'table',
+    }),
+  });
+  if (!response.ok) {
+    throw new Error(`FormSubmit 응답 오류: ${response.status}`);
+  }
+  const result = await response.json();
+  // FormSubmit은 성공하면 { success: "true" } 를 돌려준다
+  if (String(result.success) !== 'true') {
+    throw new Error(result.message || 'FormSubmit 전송 실패');
+  }
+};
+
 // 이벤트 (submit): Send 버튼을 누르거나 입력칸에서 Enter를 치면 실행된다
-contactForm.addEventListener('submit', (event) => {
+contactForm.addEventListener('submit', async (event) => {
   // 폼의 기본 동작은 "입력값을 들고 새 페이지로 이동"이다.
   // preventDefault로 그 기본 동작을 막아야 페이지가 그대로 있고 JS가 결과를 보여 줄 수 있다.
   event.preventDefault();
@@ -455,55 +532,99 @@ contactForm.addEventListener('submit', (event) => {
   // filter: 조건이 true인 항목만 남긴 "새 배열". 여기서는 에러 문구가 있는 칸만 남긴다
   const invalidMessages = Object.values(formErrors).filter((message) => message !== '');
   const isFormValid = invalidMessages.length === 0;   // 잘못된 칸이 0개면 통과
-  isFormSent = isFormValid;
 
-  renderFormErrors();
-
-  if (isFormValid) {
-    contactForm.reset();   // 입력칸 비우기 (실제 전송 서버는 없다. 보너스 항목)
-  } else {
+  if (!isFormValid) {
+    sendStatus = 'idle';
+    renderFormErrors();
     contactForm.querySelector('.invalid').focus();   // 첫 번째 잘못된 칸으로 커서를 옮긴다
+    return;
   }
+
+  // 받을 주소가 없으면 검사만 하고 끝낸다
+  if (!FORM_EMAIL) {
+    sendStatus = 'demo';
+    renderFormErrors();
+    contactForm.reset();
+    return;
+  }
+
+  sendStatus = 'sending';
+  renderFormErrors();
+  try {
+    await sendForm();
+    sendStatus = 'sent';
+    contactForm.reset();   // 보낸 뒤에만 입력칸을 비운다(실패하면 쓴 글을 지키도록 남겨 둔다)
+  } catch (error) {
+    console.error(error);
+    sendStatus = 'failed';
+  }
+  renderFormErrors();
 });
 
 
 // ---------- 9. 타이핑 효과 (보너스) ----------
 
-// Hero 소개 문장을 타자기처럼 한 글자씩 보여 준다.
-// 문장 전체를 미리 깔아 두고 아직 안 친 부분만 투명하게 해서, 글자가 늘어나도 레이아웃이 흔들리지 않는다.
-const heroText = document.querySelector('.hero-text');
-const fullText = heroText.textContent;   // HTML에 적어 둔 원래 문장
-const TYPING_SPEED = 60;                 // 한 글자당 60ms
+// Hero 제목 "Hello! I am 2dion."을 타자기처럼 한 글자씩 보여 준다.
+// 제목 안에는 색이 다른 <span class="hero-name">이 있으므로, 글자 조각(텍스트 노드)마다 나눠서 친다.
+// 글자 전체를 미리 깔아 두고 아직 안 친 부분만 투명하게 해서, 글자가 늘어나도 레이아웃이 흔들리지 않는다.
+const typingTarget = document.querySelector('.hero h1');
+const TYPING_SPEED = 90;   // 한 글자당 90ms
+const TYPING_DELAY = 400;  // 페이지가 보이고 0.4초 뒤 시작
 
-const typedPart = document.createElement('span');   // 이미 친 부분
-const restPart = document.createElement('span');    // 아직 안 친 부분 (투명)
-typedPart.className = 'typed';
-restPart.className = 'typing-rest';
+// 텍스트 노드 찾기: "Hello! I am ", "2dion", "." 세 조각
+const textNodes = [];
+const walker = document.createTreeWalker(typingTarget, NodeFilter.SHOW_TEXT);
+while (walker.nextNode()) {
+  textNodes.push(walker.currentNode);
+}
+
+// 조각마다 [친 부분 span, 안 친 부분 span] 두 개로 바꿔 끼운다
+const typingPieces = textNodes.map((node) => {
+  const typed = document.createElement('span');
+  const rest = document.createElement('span');
+  rest.className = 'typing-rest';
+  return { node, text: node.textContent, typed, rest };
+});
+const totalLength = typingPieces.reduce((sum, { text }) => sum + text.length, 0);
 
 // 상태: 지금까지 친 글자 수
 let typedLength = 0;
 
-// 렌더링: typedLength를 보고 문장을 둘로 나눠 그린다
+// 렌더링: typedLength만큼 앞 조각부터 채우고, 지금 치고 있는 조각 끝에 커서를 붙인다
 const renderTyping = () => {
-  typedPart.textContent = fullText.slice(0, typedLength);
-  restPart.textContent = fullText.slice(typedLength);
-  heroText.classList.toggle('typing', typedLength < fullText.length);   // 치는 동안만 커서 표시
+  let left = typedLength;
+  typingPieces.forEach(({ text, typed, rest }) => {
+    const count = Math.min(left, text.length);
+    typed.textContent = text.slice(0, count);
+    rest.textContent = text.slice(count);
+    left -= count;
+  });
+  // 커서: 아직 덜 쳤으면 "다음 글자"가 들어 있는 조각의 친 부분 끝에 둔다
+  const isTyping = typedLength < totalLength;
+  let position = typedLength;
+  typingPieces.forEach(({ text, typed }) => {
+    const hasCaret = isTyping && position >= 0 && position < text.length;
+    typed.classList.toggle('caret', hasCaret);
+    position -= text.length;
+  });
 };
 
-// 움직임 줄이기 설정을 켠 사람에게는 효과 없이 문장을 그대로 보여 준다
+// 움직임 줄이기 설정을 켠 사람에게는 효과 없이 제목을 그대로 보여 준다
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 if (!reduceMotion) {
-  heroText.textContent = '';
-  heroText.append(typedPart, restPart);
+  typingTarget.setAttribute('aria-label', typingTarget.textContent);   // 스크린 리더는 전체 제목을 한 번에 읽는다
+  typingPieces.forEach(({ node, typed, rest }) => node.replaceWith(typed, rest));
   renderTyping();
 
-  // 이벤트 대신 시간: setInterval이 60ms마다 상태를 1씩 늘리고 다시 그린다
-  const typingTimer = setInterval(() => {
-    typedLength += 1;
-    renderTyping();
-    if (typedLength >= fullText.length) {
-      clearInterval(typingTimer);   // 다 치면 멈춘다
-    }
-  }, TYPING_SPEED);
+  // 이벤트 대신 시간: setInterval이 90ms마다 상태를 1씩 늘리고 다시 그린다
+  setTimeout(() => {
+    const typingTimer = setInterval(() => {
+      typedLength += 1;
+      renderTyping();
+      if (typedLength >= totalLength) {
+        clearInterval(typingTimer);   // 다 치면 멈춘다
+      }
+    }, TYPING_SPEED);
+  }, TYPING_DELAY);
 }
