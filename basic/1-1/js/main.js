@@ -19,7 +19,7 @@
 //   페이지 열림, 다시 시도 click   → repoStatus        → renderRepoStatus
 //   기술 버튼 click                → selectedSkill     → renderSkill
 //   언어 필터 버튼 click           → currentLanguage   → renderProjects
-//   폼 submit, input               → formErrors, sendStatus → renderFormErrors
+//   폼 submit, input               → formErrors, isMailOpened → renderFormErrors
 //   시간(0.06초마다)               → typedLength       → renderTyping
 //
 // 목차
@@ -31,7 +31,7 @@
 //   6. 기술 설명          click + 객체에서 정의 꺼내기
 //   7. 프로젝트 카드      배열 + map / filter, 템플릿 리터럴, 구조분해, 언어 필터(보너스)
 //                         + fetch·async/await로 GitHub API 불러오기(로딩·성공·에러·빈 상태)
-//   8. 문의 폼            submit + input, filter로 잘못된 칸 세기, FormSubmit으로 실제 전송(보너스)
+//   8. 문의 폼            submit + input, filter로 잘못된 칸 세기, mailto로 메일 앱 열기
 //   9. 타이핑 효과        setInterval로 한 글자씩 (보너스)
 //   (보너스) 시스템 다크 모드 감지는 1절에 있다
 // =========================================================
@@ -424,15 +424,12 @@ loadRepos();
 // querySelector: CSS 선택자에 맞는 "첫 번째" 요소 하나를 돌려준다
 const contactForm = document.querySelector('.contact-form');
 const formSuccess = document.querySelector('.form-success');
-const submitButton = contactForm.querySelector('button[type="submit"]');
 // querySelectorAll: 맞는 요소 "전부"를 목록(NodeList)으로 돌려준다
 const formFields = contactForm.querySelectorAll('input, textarea');
 
-// 실제 전송 (보너스): FormSubmit(formsubmit.co)은 가입 없이 받을 이메일 주소만으로 메일을 보내 준다.
-// 처음 한 번 보내면 그 주소로 확인 메일이 오고, 확인 버튼을 눌러야 그다음부터 메일이 도착한다.
-// 비워 두면 실제로 보내지 않고 검사만 한다(데모).
-const FORM_EMAIL = '2dion.off@gmail.com';
-const FORM_ENDPOINT = `https://formsubmit.co/ajax/${FORM_EMAIL}`;
+// 보내기: 서버 없이 mailto 링크로 방문자의 메일 앱을 연다.
+// 제목과 본문은 입력한 내용으로 미리 채워 두고, 실제 발송은 방문자가 메일 앱에서 누른다.
+const CONTACT_EMAIL = '2dion.off@gmail.com';
 
 // 이메일 형식 규칙: "글자@글자.글자" 모양이고 공백이 없어야 한다
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -452,18 +449,10 @@ const validateField = (field) => {
 
 // 상태: 칸마다 에러 문구. 빈 문자열('')이면 문제 없음
 const formErrors = { name: '', email: '', message: '' };
-// 상태: 전송 단계. 'idle'(아직) | 'sending'(보내는 중) | 'sent'(성공) | 'failed'(실패) | 'demo'(주소 없음, 검사만 통과)
-let sendStatus = 'idle';
+// 상태: 검사를 통과해 메일 앱을 열었는지
+let isMailOpened = false;
 
-const SEND_MESSAGES = {
-  idle: '',
-  sending: '보내는 중...',
-  sent: '메시지를 보냈습니다. 감사합니다!',
-  failed: '보내지 못했습니다. 잠시 후 다시 시도해 주세요.',
-  demo: '메시지가 확인되었습니다. 감사합니다! (데모라 실제로 전송되지는 않습니다)',
-};
-
-// 렌더링: formErrors와 sendStatus를 보고 에러 문구·빨간 테두리·전송 안내를 그린다
+// 렌더링: formErrors와 isMailOpened를 보고 에러 문구·빨간 테두리·안내 문구를 그린다
 const renderFormErrors = () => {
   formFields.forEach((field) => {
     const message = formErrors[field.id];
@@ -477,9 +466,9 @@ const renderFormErrors = () => {
     }
   });
 
-  formSuccess.textContent = SEND_MESSAGES[sendStatus];
-  formSuccess.classList.toggle('failed', sendStatus === 'failed');
-  submitButton.disabled = sendStatus === 'sending';   // 보내는 동안 두 번 누르지 못하게
+  formSuccess.textContent = isMailOpened
+    ? '메일 앱을 열었습니다. 메일 앱에서 보내기를 눌러 주세요.'
+    : '';
 };
 
 // 이벤트 (input): 글자를 한 자 칠 때마다 실행된다.
@@ -487,7 +476,7 @@ const renderFormErrors = () => {
 // (처음 입력하는 중에는 아직 다 안 쓴 것이므로 에러를 띄우지 않는다)
 formFields.forEach((field) => {
   field.addEventListener('input', () => {
-    if (sendStatus !== 'sending') sendStatus = 'idle';
+    isMailOpened = false;
     if (formErrors[field.id]) {
       formErrors[field.id] = validateField(field);
     }
@@ -495,30 +484,16 @@ formFields.forEach((field) => {
   });
 });
 
-// FormSubmit에 폼 내용을 JSON으로 보낸다. 성공 여부만 돌려준다
-const sendForm = async () => {
-  const response = await fetch(FORM_ENDPOINT, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    // Object.fromEntries(new FormData(form)): 입력칸 name → 값 객체 { name, email, message }
-    body: JSON.stringify({
-      ...Object.fromEntries(new FormData(contactForm)),
-      _subject: '포트폴리오 문의',   // 받는 메일 제목
-      _template: 'table',
-    }),
-  });
-  if (!response.ok) {
-    throw new Error(`FormSubmit 응답 오류: ${response.status}`);
-  }
-  const result = await response.json();
-  // FormSubmit은 성공하면 { success: "true" } 를 돌려준다
-  if (String(result.success) !== 'true') {
-    throw new Error(result.message || 'FormSubmit 전송 실패');
-  }
+// 입력 내용으로 mailto 주소를 만든다.
+// encodeURIComponent: 한글·공백·줄바꿈을 주소에 넣을 수 있는 글자(%EC%95%88…)로 바꾼다
+const createMailtoUrl = ({ name, email, message }) => {
+  const subject = `[포트폴리오 문의] ${name}`;
+  const body = `${message}\n\n보낸 사람: ${name} (${email})`;
+  return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 };
 
 // 이벤트 (submit): Send 버튼을 누르거나 입력칸에서 Enter를 치면 실행된다
-contactForm.addEventListener('submit', async (event) => {
+contactForm.addEventListener('submit', (event) => {
   // 폼의 기본 동작은 "입력값을 들고 새 페이지로 이동"이다.
   // preventDefault로 그 기본 동작을 막아야 페이지가 그대로 있고 JS가 결과를 보여 줄 수 있다.
   event.preventDefault();
@@ -533,32 +508,18 @@ contactForm.addEventListener('submit', async (event) => {
   const invalidMessages = Object.values(formErrors).filter((message) => message !== '');
   const isFormValid = invalidMessages.length === 0;   // 잘못된 칸이 0개면 통과
 
+  isMailOpened = isFormValid;
+  renderFormErrors();
+
   if (!isFormValid) {
-    sendStatus = 'idle';
-    renderFormErrors();
     contactForm.querySelector('.invalid').focus();   // 첫 번째 잘못된 칸으로 커서를 옮긴다
     return;
   }
 
-  // 받을 주소가 없으면 검사만 하고 끝낸다
-  if (!FORM_EMAIL) {
-    sendStatus = 'demo';
-    renderFormErrors();
-    contactForm.reset();
-    return;
-  }
-
-  sendStatus = 'sending';
-  renderFormErrors();
-  try {
-    await sendForm();
-    sendStatus = 'sent';
-    contactForm.reset();   // 보낸 뒤에만 입력칸을 비운다(실패하면 쓴 글을 지키도록 남겨 둔다)
-  } catch (error) {
-    console.error(error);
-    sendStatus = 'failed';
-  }
-  renderFormErrors();
+  // Object.fromEntries(new FormData(form)): 입력칸 name → 값 객체 { name, email, message }
+  const formValues = Object.fromEntries(new FormData(contactForm));
+  window.location.href = createMailtoUrl(formValues);   // 메일 앱 열기
+  contactForm.reset();
 });
 
 

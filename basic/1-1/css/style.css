@@ -645,15 +645,6 @@ main > .hero {
   font-weight: 600;
 }
 
-.form-success.failed {
-  color: var(--color-error);
-}
-
-.btn:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-
 
 /* ---------- 4-7. footer ---------- */
 
