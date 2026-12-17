@@ -431,7 +431,7 @@ const formFields = contactForm.querySelectorAll('input, textarea');
 // 실제 전송 (보너스): FormSubmit(formsubmit.co)은 가입 없이 받을 이메일 주소만으로 메일을 보내 준다.
 // 처음 한 번 보내면 그 주소로 확인 메일이 오고, 확인 버튼을 눌러야 그다음부터 메일이 도착한다.
 // 비워 두면 실제로 보내지 않고 검사만 한다(데모).
-const FORM_EMAIL = '';
+const FORM_EMAIL = '2dion.off@gmail.com';
 const FORM_ENDPOINT = `https://formsubmit.co/ajax/${FORM_EMAIL}`;
 
 // 이메일 형식 규칙: "글자@글자.글자" 모양이고 공백이 없어야 한다
