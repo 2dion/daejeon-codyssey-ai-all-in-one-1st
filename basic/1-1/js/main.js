@@ -19,6 +19,7 @@
 //   페이지 열림, 다시 시도 click   → repoStatus        → renderRepoStatus
 //   기술 버튼 click                → selectedSkill     → renderSkill
 //   폼 submit, input               → formErrors        → renderFormErrors
+//   시간(0.06초마다)               → typedLength       → renderTyping
 //
 // 목차
 //   1. 다크 모드          click + localStorage
@@ -30,6 +31,8 @@
 //   7. 프로젝트 카드      배열 + map, 템플릿 리터럴, 구조분해
 //                         + fetch·async/await로 GitHub API 불러오기(로딩·성공·에러·빈 상태)
 //   8. 문의 폼            submit + input, filter로 잘못된 칸 세기
+//   9. 타이핑 효과        setInterval로 한 글자씩 (보너스)
+//   (보너스) 시스템 다크 모드 감지는 1절에 있다
 // =========================================================
 
 
@@ -40,10 +43,14 @@ const root = document.documentElement;   // <html> 태그. 여기에 data-theme�
 const themeToggle = document.querySelector('.theme-toggle');
 const THEME_KEY = 'theme';               // localStorage에 저장할 때 쓰는 이름(키)
 
+// 시스템(OS·브라우저) 다크 모드 설정 (보너스)
+// matchMedia: CSS 미디어 쿼리를 JS에서 묻는다. .matches가 true면 시스템이 다크 모드다.
+const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+
 // 상태: 'light' 또는 'dark'.
-// 페이지를 열 때 localStorage에 적어 둔 기록이 있으면 그것으로, 없으면 'light'로 시작한다.
+// 우선순위: 내가 버튼으로 고른 값(localStorage) > 시스템 설정 > 라이트
 // localStorage는 상태를 페이지 밖에 적어 두는 메모장이라 새로 고침해도 남아 있다.
-let theme = localStorage.getItem(THEME_KEY) || 'light';
+let theme = localStorage.getItem(THEME_KEY) || (systemDark.matches ? 'dark' : 'light');
 
 // 렌더링: theme을 보고 화면을 그린다.
 // <html data-theme="dark">가 되면 CSS의 [data-theme="dark"] 변수가 켜져 전체 색이 바뀐다.
@@ -57,6 +64,14 @@ const renderTheme = () => {
 themeToggle.addEventListener('click', () => {
   theme = theme === 'dark' ? 'light' : 'dark';
   localStorage.setItem(THEME_KEY, theme);
+  renderTheme();
+});
+
+// 이벤트 (change): 페이지를 연 채로 시스템 설정이 바뀌면 따라간다.
+// 단, 버튼으로 직접 고른 기록이 있으면 그 선택을 지킨다.
+systemDark.addEventListener('change', (event) => {
+  if (localStorage.getItem(THEME_KEY)) return;
+  theme = event.matches ? 'dark' : 'light';
   renderTheme();
 });
 
@@ -450,3 +465,45 @@ contactForm.addEventListener('submit', (event) => {
     contactForm.querySelector('.invalid').focus();   // 첫 번째 잘못된 칸으로 커서를 옮긴다
   }
 });
+
+
+// ---------- 9. 타이핑 효과 (보너스) ----------
+
+// Hero 소개 문장을 타자기처럼 한 글자씩 보여 준다.
+// 문장 전체를 미리 깔아 두고 아직 안 친 부분만 투명하게 해서, 글자가 늘어나도 레이아웃이 흔들리지 않는다.
+const heroText = document.querySelector('.hero-text');
+const fullText = heroText.textContent;   // HTML에 적어 둔 원래 문장
+const TYPING_SPEED = 60;                 // 한 글자당 60ms
+
+const typedPart = document.createElement('span');   // 이미 친 부분
+const restPart = document.createElement('span');    // 아직 안 친 부분 (투명)
+typedPart.className = 'typed';
+restPart.className = 'typing-rest';
+
+// 상태: 지금까지 친 글자 수
+let typedLength = 0;
+
+// 렌더링: typedLength를 보고 문장을 둘로 나눠 그린다
+const renderTyping = () => {
+  typedPart.textContent = fullText.slice(0, typedLength);
+  restPart.textContent = fullText.slice(typedLength);
+  heroText.classList.toggle('typing', typedLength < fullText.length);   // 치는 동안만 커서 표시
+};
+
+// 움직임 줄이기 설정을 켠 사람에게는 효과 없이 문장을 그대로 보여 준다
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+if (!reduceMotion) {
+  heroText.textContent = '';
+  heroText.append(typedPart, restPart);
+  renderTyping();
+
+  // 이벤트 대신 시간: setInterval이 60ms마다 상태를 1씩 늘리고 다시 그린다
+  const typingTimer = setInterval(() => {
+    typedLength += 1;
+    renderTyping();
+    if (typedLength >= fullText.length) {
+      clearInterval(typingTimer);   // 다 치면 멈춘다
+    }
+  }, TYPING_SPEED);
+}

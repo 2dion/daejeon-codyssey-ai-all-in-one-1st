@@ -359,6 +359,27 @@ main > .hero {
   margin: 0 0 var(--space-lg);
 }
 
+/* 타이핑 효과 (보너스): 아직 안 친 글자는 자리만 차지하고 보이지 않는다 */
+.typing-rest {
+  color: transparent;
+}
+
+/* 치는 동안 깜박이는 커서. 오른쪽 음수 여백으로 글자를 밀지 않는다 */
+.hero-text.typing .typed::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin: 0 -3px 0 1px;
+  vertical-align: -0.15em;
+  background-color: var(--color-primary);
+  animation: caret-blink 1s steps(1) infinite;
+}
+
+@keyframes caret-blink {
+  50% { opacity: 0; }
+}
+
 .hero-actions {
   display: flex;
   flex-wrap: wrap;   /* 좁으면 버튼이 다음 줄로 내려간다 */
