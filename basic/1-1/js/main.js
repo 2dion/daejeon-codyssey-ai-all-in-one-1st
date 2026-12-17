@@ -116,11 +116,32 @@ const scrollTopButton = document.querySelector('.scroll-top');
 const HEADER_CHANGE_Y = 60;     // 60px 넘게 내리면 헤더 배경 변경
 const SCROLL_TOP_SHOW_Y = 300;  // 300px 넘게 내리면 맨 위로 버튼 표시
 
-// scroll 이벤트: 스크롤할 때마다 아주 자주 실행된다
-window.addEventListener('scroll', () => {
+const siteFooter = document.querySelector('.site-footer');
+let isTypingInForm = false;   // 폼에 입력 중이면 버튼을 숨겨 입력칸을 가리지 않는다
+
+// 맨 위로 버튼 위치·표시를 지금 상태에 맞춰 다시 그린다
+const renderScrollUi = () => {
   const y = window.scrollY;   // 지금 페이지 맨 위에서 얼마나 내려왔는지(px)
   siteHeader.classList.toggle('scrolled', y > HEADER_CHANGE_Y);
-  scrollTopButton.classList.toggle('show', y > SCROLL_TOP_SHOW_Y);
+  scrollTopButton.classList.toggle('show', y > SCROLL_TOP_SHOW_Y && !isTypingInForm);
+
+  // 푸터가 화면 아래에 보이는 만큼 버튼을 위로 올려서 푸터 링크를 가리지 않게 한다
+  const footerVisible = Math.max(0, window.innerHeight - siteFooter.getBoundingClientRect().top);
+  scrollTopButton.style.setProperty('--footer-lift', `${footerVisible}px`);
+};
+
+// scroll 이벤트: 스크롤할 때마다 아주 자주 실행된다
+window.addEventListener('scroll', renderScrollUi);
+window.addEventListener('resize', renderScrollUi);
+
+// 폼 입력칸에 들어가고 나올 때(focusin/focusout) 입력 중 상태를 바꾼다
+document.addEventListener('focusin', (event) => {
+  isTypingInForm = Boolean(event.target.closest('.contact-form'));
+  renderScrollUi();
+});
+document.addEventListener('focusout', () => {
+  isTypingInForm = false;
+  renderScrollUi();
 });
 
 scrollTopButton.addEventListener('click', () => {
